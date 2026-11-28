@@ -25,18 +25,30 @@ from PIL import Image, ImageOps
 
 SAIDA = Path(__file__).parent.parent / "web" / "arte"
 
-# origem -> (nome final, modo, largura máxima)
-PLANO = [
-    # as máscaras não precisam de muita resolução: elas são esticadas sobre um
-    # retângulo e o que interessa é a silhueta, não o detalhe do respingo
-    ("18.png", "varrida1", "mascara", 900),
-    ("19.png", "varrida2", "mascara", 900),
-    ("21.png", "varrida3", "mascara", 900),
-    ("17.png", "mancha1", "mascara", 620),
-    ("20.png", "mancha2", "mascara", 620),
-    ("23.webp", "hachura", "direto", 700),
-    ("22.png", "papel", "direto", 600),
-]
+# Como o arquivo de origem se chama decide o que ele vira. **Salve a imagem
+# gerada com o nome final** (`mancha3.png`, `varrida4.png`, `rasgo1.png`…) e
+# rode o script: não é preciso mexer aqui para cada arte nova.
+#
+# prefixo -> (modo, largura máxima)
+# As máscaras não precisam de muita resolução: elas são esticadas sobre um
+# retângulo e o que interessa é a silhueta, não o detalhe do respingo.
+FAMILIAS = {
+    "varrida": ("mascara", 900),
+    "mancha": ("mascara", 620),
+    "rasgo": ("mascara", 900),
+    "hachura": ("direto", 700),
+    "papel": ("direto", 600),
+}
+EXTENSOES = (".png", ".webp", ".jpg", ".jpeg")
+
+
+def familia(stem):
+    """`mancha3` -> ('mancha', 'mascara', 620). Desconhecido -> None."""
+    nome = stem.lower().rstrip("0123456789")
+    if nome in FAMILIAS:
+        modo, larg = FAMILIAS[nome]
+        return nome, modo, larg
+    return None
 
 
 def reduzir(im, larg):
@@ -68,12 +80,17 @@ def main():
 
     SAIDA.mkdir(parents=True, exist_ok=True)
     total = 0
+    achados = sorted(p for p in origem.iterdir()
+                     if p.suffix.lower() in EXTENSOES and familia(p.stem))
+    if not achados:
+        print(f"nenhum arquivo reconhecido em {origem}.")
+        print("Nomeie como varrida1.png, mancha3.png, rasgo1.png, hachura.png, papel.png")
+        return 1
+
     print(f"{'arquivo':>14} {'modo':>10} {'tamanho':>12} {'KB':>7}")
-    for arq, nome, modo, larg in PLANO:
-        cam = origem / arq
-        if not cam.exists():
-            print(f"{arq:>14} {'FALTA':>10}")
-            continue
+    for cam in achados:
+        _, modo, larg = familia(cam.stem)
+        nome = cam.stem.lower()
         im = reduzir(Image.open(cam), larg)
         if modo == "mascara":
             fora, ext = para_mascara(im), "png"

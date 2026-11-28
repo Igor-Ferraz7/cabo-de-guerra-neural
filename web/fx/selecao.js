@@ -242,12 +242,21 @@ const FAISCAS_MAX = 20;
    feita na MONTAGEM da cena, nao durante ela, entao continua seguro scrubar:
    dentro de uma cena a mascara nunca muda. Varia pelo indice do lutador para
    a trava nao sair identica todas as vezes. */
+const VARRIDAS = 3;      // quantos arte/varridaN.png existem
+const MANCHAS = 2;       // quantos arte/manchaN.png existem
+
+function mascara(el, arquivo) {
+  if (!el) return;
+  const u = `url('arte/${arquivo}')`;
+  el.style.webkitMaskImage = u;
+  el.style.maskImage = u;
+}
+
 function pincelada(ctx, i = 0) {
-  if (!ctx || !ctx.faixa) return;
-  const n = 1 + (Math.abs(i | 0) % 3);
-  const u = `url('arte/varrida${n}.png')`;
-  ctx.faixa.style.webkitMaskImage = u;
-  ctx.faixa.style.maskImage = u;
+  if (!ctx) return;
+  const k = Math.abs(i | 0);
+  mascara(ctx.faixa, `varrida${1 + (k % VARRIDAS)}.png`);
+  mascara(ctx.mancha, `mancha${1 + (k % MANCHAS)}.png`);
 }
 
 export function carga(ctx, k) {
