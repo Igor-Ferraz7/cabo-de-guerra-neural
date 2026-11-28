@@ -17,3 +17,8 @@ desktop.ini
 # Registros de teste: os relatórios .md ficam versionados (são pequenos e
 # contam a história), os dados quadro a quadro não.
 registros/**/*.jsonl
+
+# MLP treinada em poses SINTÉTICAS: serve só para testar o código, o jogo não
+# usa. A de verdade (jogo/mlp_poses.joblib) e o dataset (dados/poses/*.jsonl,
+# só pontos) ficam versionados.
+jogo/mlp_poses_sintetico.joblib

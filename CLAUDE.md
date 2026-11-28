@@ -50,7 +50,7 @@ Jogo interativo em que **duas pessoas disputam um cabo de guerra virtual usando 
 | `banner/build_banner.py` | Gera o PDF a partir do template. Edite o bloco CONFIGURAÇÃO no topo. |
 | Protótipo visual da interface (canvas no Claude) | https://claude.ai/artifact/Ct45KeyeMvgjkrx6hZh317 (pode ser exportado como imagem para a Figura 2 no plano B) |
 | Comparação das ideias finalistas (doc) | https://claude.ai/artifact/QCiDxEynh2zNtQJpXP5VeZ |
-| Rede de poses (MLP) | **Não começou.** A interface já existe (`jogo/poses.py`) e a regra geométrica ocupa o lugar dela. |
+| Rede de poses (MLP) | **Código pronto, sem dados reais ainda** (27/11, Gabriel). `jogo/coletar.py` grava os pontos; `jogo/treinar.py` treina e compara com a regra (matriz de confusão, pessoa de fora, falso positivo); `jogo/poses.py` carrega `jogo/mlp_poses.joblib` se existir, senão usa a regra. Testado só com poses sintéticas — ver `PROXIMOS_PASSOS.md`. |
 | Rodadas **Faroeste** e **Polichinelo** | Implementadas e validadas com bots. Depende da MLP só para trocar a regra geométrica pelo classificador treinado. |
 
 ## Estrutura da pasta

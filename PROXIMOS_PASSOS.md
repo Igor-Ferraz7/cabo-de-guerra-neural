@@ -14,6 +14,58 @@ existe**. Todo o resto do jogo já roda.
 
 ---
 
+## Andamento (Gabriel, 27/11 à noite)
+
+**No meu notebook é `py -3.11`, não `py -3.12`:** aqui só existem o 3.11 e o
+3.14, e o PyTorch não roda no 3.14. Instalado com
+`py -3.11 -m pip install ultralytics fastapi "uvicorn[standard]" scikit-learn joblib`
+(Ultralytics 8.4.220, scikit-learn 1.9.1, torch 2.15 CPU).
+
+Feito e testado (sem câmera e sem gente — ver o que isso vale abaixo):
+
+- **`jogo/treinar.py`** — treina a MLP (34 → 32 → 16 → classes, scikit-learn),
+  e mede **contra a regra no mesmo teste**: acurácia, matriz de confusão das
+  duas, teste deixando **uma pessoa inteira de fora** e falso positivo. Salva o
+  modelo e um relatório em `registros/treino/`.
+  - sem `--dados`: poses sintéticas do `bot.py`, com "pessoas" de proporções
+    diferentes. Salva em `jogo/mlp_poses_sintetico.joblib`, que **o jogo não
+    usa** (está no `.gitignore`).
+  - com `--dados dados\poses`: as gravações. Salva em `jogo/mlp_poses.joblib`.
+- **`jogo/coletar.py`** — câmera + YOLO, grava **só os pontos** em
+  `dados/poses/<pessoa>.jsonl`. Teclas `1`–`5` e `0` (nenhuma), `ESPAÇO` pausa,
+  `Z` apaga os últimos 3 s, `Q` sai. Só grava com **uma** pessoa no quadro e com
+  ombros e quadril visíveis. Mostra a contagem por classe (meta 300). Guarda as
+  17 confianças junto (`cf`), para a regra poder ser avaliada nos mesmos dados.
+- **`jogo/poses.py`** — `carregar()` feito. `classificador_padrao()` usa a MLP
+  **se `jogo/mlp_poses.joblib` existir**; senão, a regra (plano B automático).
+  Para forçar a regra com o modelo presente: `$env:CLASSIFICADOR="regra"`.
+  - **Bug corrigido antes de existir:** o `prever()` indexava `CLASSES` com o
+    argmax do `predict_proba`, mas o scikit-learn guarda as classes em ordem
+    alfabética (`T, Y, bracos_abertos, neutra, saque`) — as poses sairiam
+    trocadas. Agora usa `modelo.classes_`.
+- Integração testada: com uma MLP no lugar da regra, `bot.py --partidas 30`
+  terminou as 30 partidas (mediana 78 s) e o Faroeste mediu reação normalmente.
+
+**O que o sintético mostrou (indício, não resultado — o gerador e a rede
+concordam consigo mesmos):**
+
+| | MLP 5 classes | MLP + classe "nenhuma" | regra |
+|---|---|---|---|
+| acerto nas poses (pessoa de fora) | 99,9% | 98,0% | 99,8% |
+| falso positivo (≥ 0,85, poses a > 25°) | **50%** | **2%** | 37% |
+
+Ou seja: **só com as 5 classes a MLP inventa mais que a regra**, porque é
+obrigada a escolher uma. A 6ª classe "nenhuma" é o que derruba o falso
+positivo. Se isso se confirmar com gente, a rede fica com 6 classes e o
+documento (que diz 5) precisa ser ajustado — **Igor, me avisa se der para
+corrigir; senão eu falo com o Sandro na apresentação.** No jogo nada muda:
+"nenhuma" sai do `prever()` como `(None, 0.0)`, igual à regra quando não decide.
+
+**Próximo:** gravar eu mesmo com o `coletar.py` hoje para validar de ponta a
+ponta, medir o `imgsz` a 2,5 m, e no sábado a coleta com 3–4 pessoas.
+
+---
+
 ## 0. Antes de tudo (5 minutos)
 
 ```powershell
