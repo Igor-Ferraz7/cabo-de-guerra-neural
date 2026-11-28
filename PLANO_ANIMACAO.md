@@ -533,3 +533,65 @@ A troca de tela continua sendo do `app.js`, no tempo dele. A vinheta só garante
 - **Os sons** (`whoosh` duplo na abertura, `impacto` duplo no `VS`, `whoosh` na cortina). Ninguém ouviu nenhum som do projeto ainda.
 - **Como ela fica numa tela de 16:9 grande**, a 2,5 m. Foi conferida numa janela pequena.
 - A vinheta **com o servidor ligado**: aqui a partida apareceu vazia por baixo da cortina, porque não havia servidor. O encadeamento com o cartaz da primeira rodada não foi visto.
+
+---
+
+## 17. Polimento da partida (seção 7) — 28/11
+
+### 17.1 Retorno ao vivo da semelhança (ARTE.md 3.4)
+
+A ideia de melhor custo-benefício da lista, e a única que **torna a rede neural
+visível**: enquanto o jogador copia a pose, o esqueleto **dele** engrossa e
+esquenta de cor conforme a nota sobe. O visitante vê a máquina reagindo ao
+corpo dele quadro a quadro, em vez de um número aparecendo no fim.
+
+- O servidor **já mandava** a semelhança ao vivo no estado (`semelhanca`);
+  faltava a interface usar.
+- Faixa: 45 não acende nada, 90 é o dourado cheio. Os limiares do jogo são 80 e
+  60, então o auge chega perto de onde a corda anda dois passos.
+- Só **espessura e cor**. Nada de `shadowBlur`: custa caro por quadro e a regra
+  de desempenho da §8 proíbe.
+- Acende **só quem está copiando** e **só na etapa da cópia**. Fora dali a nota
+  não está sendo medida, e acender seria mentira visual.
+
+Medido: `realceSemelhanca(88) = 0,96`, `(50) = 0,11`; a mistura do amarelo do
+1P com o dourado a 95% dá `rgb(255,224,76)`.
+
+### 17.2 A corda
+
+Ela é o único placar da partida e andava **em silêncio**.
+
+- Cada passo toca `ponto` e sacode o trilho em 3 passos.
+- A **um passo do fim**, a zona daquele lado pisca: dá para ver que a partida
+  vai acabar antes de acabar. Pisca cor de fundo, não sombra — sombra animada
+  custa por quadro.
+
+### 17.3 K.O.
+
+Respingo de nanquim em tela cheia atrás do `K.O.!`, usando a `mancha2` como
+máscara, com os raios magenta aparecendo pelos buracos do respingo.
+
+> **Erro corrigido na conferência:** o respingo nasceu `var(--cz)`, a cor do
+> cartaz. O cartaz de K.O. é magenta de tela cheia — **magenta sobre magenta
+> não aparece**. Virou nanquim, que é o contraste da identidade, o mesmo
+> raciocínio do respingo preto sobre o flash branco da trava.
+
+### 17.4 O que NÃO foi exercitado com dado real
+
+A tela de partida precisa de câmera e servidor, e nenhum dos dois existe no
+navegador daqui. Então:
+
+- **conferido**: as funções puras (mistura de cor e faixa da semelhança), a
+  máscara e a cor do respingo do K.O., e a zona da corda acendendo
+  (`rgb(255,225,77)`);
+- **não conferido ao vivo**: a corda andando de verdade, o trilho sacudindo e o
+  esqueleto acendendo durante uma cópia. O código lê `corda` e `semelhanca`,
+  que o servidor já manda, mas ninguém viu acontecer.
+
+Também não dá para ver animação CSS nenhuma naquele navegador: ele roda com
+`prefers-reduced-motion`, e o `estilo.css` desliga toda animação nesse caso.
+As capturas desta seção foram feitas anulando essa regra de propósito.
+
+**Isso sai na primeira partida de verdade.** Se o esqueleto não acender, o
+primeiro lugar a olhar é se o estado chega como `copia` e se `semelhanca` vem
+preenchida — as duas coisas aparecem no registro do `L`.

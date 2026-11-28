@@ -82,6 +82,7 @@ const cvAlvo  = $('#alvo'),       ctxAlvo = cvAlvo.getContext('2d');
 const palco   = $('#palco');
 const elSelecao = $('#selecao'), elPartida = $('#partida');
 const elNo = $('#no'), elTrilho = $('#trilho');
+let cordaAnt = null;            // para saber quando a corda andou
 const elVez = $('#vez'), elSelAviso = $('#sel-aviso'), roster = $('#roster');
 const elTitulo = $('#p-titulo'), elContagem = $('#p-contagem');
 const elRotulo = $('#p-rotulo'), elValor = $('#p-valor'), elDica = $('#p-dica');
@@ -393,7 +394,34 @@ function ajustarCanvas(q) {
    mais articulacoes ao modelo. O que da e parar de desenhar palito -- tronco
    preenchido, coluna, pescoco, maos e pes, e a cabeca medida pelas orelhas em
    vez de chutada pela largura dos ombros. */
-function desenharJogador(j, cor, q) {
+/* Mistura duas cores em hexa. Usada pelo retorno ao vivo da semelhanca. */
+function misturar(a, b, t) {
+  const n = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  const c = [0, 1, 2].map(i => Math.round(n(a, i) + (n(b, i) - n(a, i)) * t));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+/* RETORNO AO VIVO DA SEMELHANCA (ARTE.md 3.4).
+ *
+ * Enquanto o jogador copia a pose, o esqueleto DELE engrossa e esquenta de cor
+ * conforme a nota sobe. E a ideia de melhor custo-beneficio da lista de arte:
+ * nao precisa de nenhum desenho novo e e o unico momento em que a rede neural
+ * fica VISIVEL — o visitante ve a maquina reagindo ao corpo dele, quadro a
+ * quadro, em vez de um numero aparecendo no fim.
+ *
+ * Faixa util: abaixo de 45 nao acende (a nota ainda nao diz nada), 90 e o
+ * maximo. Os limiares do jogo sao 80 e 60, entao o dourado cheio chega perto
+ * de onde a corda anda dois passos.
+ *
+ * So espessura e cor: nada de `shadowBlur`, que custa caro por quadro e a
+ * regra de desempenho do plano proibe.
+ */
+const OURO = '#ffe14d';
+const realceSemelhanca = (v) =>
+  v == null ? 0 : Math.max(0, Math.min(1, (v - 45) / 45));
+
+function desenharJogador(j, cor, q, realce = 0) {
+  if (realce > 0) cor = misturar(cor, OURO, realce);
   const ctx = ctxEsq;
   const px = (n) => q.ox + n[0] * q.dw;
   const py = (n) => q.oy + n[1] * q.dh;
@@ -401,7 +429,7 @@ function desenharJogador(j, cor, q) {
   const ok = (...is) => is.every(i => j.cf[i] >= CONF_MIN);
   const meio = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  const esp = Math.max(2, q.h / 170);
+  const esp = Math.max(2, q.h / 170) * (1 + realce * 0.85);
 
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
@@ -682,6 +710,7 @@ function irParaPartida() {
 function voltarParaSelecao() {
   tela = 'selecao'; prontosEm = 0;
   cartazEntradaPendente = false;
+  cordaAnt = null;              // senao a primeira corda da partida nova "anda"
   if (window.FX) window.FX.emit('sel:cancelar-vinheta', {});
   P[0].travado = P[1].travado = false;
   P[0].conf = P[1].conf = 0;
@@ -841,6 +870,20 @@ function atualizarHUD() {
   const util = elTrilho.clientWidth * 0.41 - elNo.clientWidth / 2;
   elNo.style.setProperty('--pos', `${(g.corda / g.limite) * util}px`);
   elNo.classList.toggle('pulsando', g.estado === 'resultado');
+
+  /* A corda e o unico placar da partida, e ela andava em silencio. Agora o
+     passo tem som e sacode o trilho, e a zona do lado que esta a UM passo de
+     ganhar pisca - o visitante ve que a partida vai acabar antes de acabar. */
+  if (cordaAnt !== null && g.corda !== cordaAnt) {
+    if (window.FX) window.FX.emit('ponto', {});
+    elTrilho.classList.remove('bateu');
+    void elTrilho.offsetWidth;                       // reinicia a animacao
+    elTrilho.classList.add('bateu');
+  }
+  cordaAnt = g.corda;
+  const beirando = g.estado !== 'fim' && Math.abs(g.corda) >= g.limite - 1;
+  elTrilho.classList.toggle('beira1', beirando && g.corda < 0);
+  elTrilho.classList.toggle('beira2', beirando && g.corda > 0);
 }
 
 // ------------------------------------------------------------- laco principal
@@ -853,8 +896,13 @@ function quadro(agora) {
     ajustarCanvas(q);
     ctxEsq.clearRect(0, 0, q.w, q.h);
     if (dados) {
+      /* so quem esta COPIANDO acende, e so durante a etapa da copia: fora
+         dali a nota nao esta sendo medida e acender seria mentira visual */
+      const g = dados.jogo;
+      const copiador = g && g.estado === 'copia' ? 1 - g.lider : -1;
+      const brilho = g ? realceSemelhanca(g.semelhanca) : 0;
       dados.jogadores.forEach((j, i) =>
-        desenharJogador(j, corDe(i), q));
+        desenharJogador(j, corDe(i), q, i === copiador ? brilho : 0));
     }
   }
 
@@ -1173,6 +1221,7 @@ function cartaz(op) {
   // claro a cinza escuro, e texto fixo some numa das pontas
   elCartaz.style.setProperty('--cz-txt', contraste(cor));
   elCartaz.classList.toggle('cheio', cheio);
+  elCartaz.classList.toggle('ko', op.som === 'ko');
   elCartaz.classList.remove('escondido');
   const img = $('#cz-retrato');
   if (retrato) { img.src = retrato; img.classList.remove('escondido'); }
@@ -1180,7 +1229,8 @@ function cartaz(op) {
   $('#cz-texto').textContent = texto;
   $('#cz-sub').textContent = sub;
   // reinicia as animacoes mesmo se o cartaz anterior ainda estava na tela
-  for (const el of [elCartaz.querySelector('.cz-faixa'), $('#cz-texto'), $('#cz-sub'), img]) {
+  for (const el of [elCartaz.querySelector('.cz-faixa'), elCartaz.querySelector('.cz-mancha'),
+                   $('#cz-texto'), $('#cz-sub'), img]) {
     el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
   }
   clearTimeout(czTimer);

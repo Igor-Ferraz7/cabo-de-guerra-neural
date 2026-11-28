@@ -861,3 +861,40 @@ body.selecionando::after {
   background-image: url('arte/papel.webp'); background-size: 40vmin;
   mix-blend-mode: multiply; opacity: 0.38;
 }
+
+/* ====================================================== polimento da partida
+   A corda e o unico placar da partida e andava em silencio. */
+
+/* o passo: sacode o trilho em 3 passos, nada de curva suave */
+@keyframes cordaBateu {
+  0%   { transform: translateX(0); }
+  30%  { transform: translateX(-5px); }
+  65%  { transform: translateX(4px); }
+  100% { transform: translateX(0); }
+}
+#trilho.bateu { animation: cordaBateu 0.24s steps(3); }
+
+/* a um passo do fim, a zona daquele lado pisca: da para ver que a partida vai
+   acabar ANTES de acabar. Pisca cor de fundo, nao sombra - sombra animada
+   custa caro por quadro e a regra de desempenho do plano proibe. */
+@keyframes zonaPisca { 50% { background: var(--cap); } }
+#trilho.beira1 .zona-j1,
+#trilho.beira2 .zona-j2 { animation: zonaPisca 0.42s steps(2) infinite; }
+
+/* respingo de nanquim atras do K.O., na cor do cartaz */
+.cz-mancha {
+  position: absolute; left: 50%; top: 50%; width: 120vmin; height: 120vmin;
+  margin: -60vmin 0 0 -60vmin; opacity: 0; pointer-events: none;
+  /* NANQUIM, nao a cor do cartaz: o cartaz de K.O. e magenta de tela cheia, e
+     respingo magenta em cima de magenta simplesmente nao aparece. Conferido. */
+  background-color: var(--tinta, #121015);
+  -webkit-mask-image: url('arte/mancha2.png'); mask-image: url('arte/mancha2.png');
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+#cartaz.ko .cz-mancha { animation: koMancha 0.5s steps(4) forwards; }
+@keyframes koMancha {
+  0%   { opacity: 0; transform: scale(0.25) rotate(-8deg); }
+  40%  { opacity: 1; transform: scale(1.1) rotate(2deg); }
+  100% { opacity: 0.85; transform: scale(1) rotate(0deg); }
+}
