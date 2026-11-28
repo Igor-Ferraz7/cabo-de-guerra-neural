@@ -42,7 +42,8 @@ export function preparar(el) {
       novo('img', 'fx-ant'),        // retrato anterior
       novo('img', 'fx-cinza'),      // o mesmo retrato dessaturado
       novo('div', 'fx-hachura'),    // linhas diagonais por cima do cinza
-      novo('div', 'fx-mancha'),     // mancha de nanquim atras do carimbo
+      novo('div', 'fx-mancha'),     // borrao denso atras do carimbo
+      novo('div', 'fx-impacto'),    // respingo preto no golpe da trava
       novo('div', 'fx-faixa'),      // pincelada que varre o quadro
       novo('img', 'fx-sil'),        // silhueta branca chapada
       novo('canvas', 'fx-faiscas'), // faiscas da carga
@@ -54,6 +55,7 @@ export function preparar(el) {
     el, quadro, camada, fig,
     ant: pega('fx-ant'), cinza: pega('fx-cinza'), hachura: pega('fx-hachura'),
     faixa: pega('fx-faixa'), mancha: pega('fx-mancha'),
+    impacto: pega('fx-impacto'),
     sil: pega('fx-sil'), branco: pega('fx-branco'),
     faiscas: pega('fx-faiscas'),
     placa: el.querySelector('.placa'),
@@ -242,8 +244,13 @@ const FAISCAS_MAX = 20;
    feita na MONTAGEM da cena, nao durante ela, entao continua seguro scrubar:
    dentro de uma cena a mascara nunca muda. Varia pelo indice do lutador para
    a trava nao sair identica todas as vezes. */
-const VARRIDAS = 3;      // quantos arte/varridaN.png existem
-const MANCHAS = 2;       // quantos arte/manchaN.png existem
+const VARRIDAS = 3;      // arte/varrida1..3.png
+const RESPINGOS = 3;     // arte/mancha1..3.png - explosoes, para o impacto
+
+/* A mancha4 e diferente das outras tres: massa solida, poucas pontas. Ela e a
+   UNICA que serve de fundo para o carimbo, porque as explosoes tem o centro
+   ralo e as letras creme do PRONTO! caem em cima de furos - a 2,5 m some. */
+const FUNDO_CARIMBO = 'mancha4.png';
 
 function mascara(el, arquivo) {
   if (!el) return;
@@ -256,7 +263,8 @@ function pincelada(ctx, i = 0) {
   if (!ctx) return;
   const k = Math.abs(i | 0);
   mascara(ctx.faixa, `varrida${1 + (k % VARRIDAS)}.png`);
-  mascara(ctx.mancha, `mancha${1 + (k % MANCHAS)}.png`);
+  mascara(ctx.mancha, FUNDO_CARIMBO);
+  mascara(ctx.impacto, `mancha${1 + (k % RESPINGOS)}.png`);
 }
 
 export function carga(ctx, k) {
@@ -359,9 +367,14 @@ export function trava(ctx, op = {}) {
      saia branca e a cor do lutador nunca aparecia. Conferido na folha. */
   const P = 0.040;
 
-  // t = 80 : flash branco de 2 passos, acabando quando a varrida comeca
+  /* t = 80 : flash branco de 2 passos, acabando quando a varrida comeca.
+     O respingo e PRETO e entra JUNTO com o flash: nanquim sobre branco e o
+     contraste mais forte que a identidade tem, e e o quadro do golpe. */
   tl.set(ctx.branco, { autoAlpha: 1 }, 0.080);
+  tl.set(ctx.impacto, { autoAlpha: 1, scale: 0.55 }, 0.080);
+  tl.set(ctx.impacto, { scale: 1.15 }, 0.080 + P);
   tl.set(ctx.branco, { autoAlpha: 0 }, 0.080 + 2 * P);
+  tl.set(ctx.impacto, { autoAlpha: 0 }, 0.080 + 2 * P);
   // tremor forte de 3 passos, por cima da varrida
   tremor(tl, ctx.camada, 12, 3 * P, 0.160, 77, P);
 

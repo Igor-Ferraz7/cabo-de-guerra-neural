@@ -197,6 +197,23 @@ do repositório**; só o resultado da conversão é versionado, em `web/arte/`:
 | `mancha1/2.png` | 2 respingos de impacto | **máscara** da mancha atrás do carimbo `PRONTO!` |
 | `hachura.webp` | linhas a 45° | o quadro cinza da revelação, em `multiply` |
 | `papel.webp` | grão de papel de HQ | véu sobre a tela de seleção, em `multiply` |
+| `mancha3.png` | respingo com direção | entra no rodízio dos respingos de impacto |
+| `mancha4.png` | borrão denso, poucas pontas | **fundo do carimbo `PRONTO!`** |
+| `rasgo1.png` | borda rasgada | a cortina da vinheta, que antes tinha borda reta |
+
+**A mancha4 é a única que serve de fundo para o carimbo.** As outras três são
+explosões, e explosão tem o centro ralo: as letras creme do `PRONTO!` caíam em
+cima de furos e sumiam a 2,5 m. As explosões ficaram para o **respingo do
+golpe**, que entra preto junto com o flash branco da trava — nanquim sobre
+branco é o contraste mais forte que a identidade tem.
+
+**A cortina da vinheta usa duas camadas de máscara somadas**, não a arte
+esticada: a esquerda é um retângulo opaco e só a faixa da direita carrega a
+borda rasgada. Esticada sobre a cortina inteira, a parte preta da arte não
+chegaria à outra ponta da tela e sobraria uma fresta **no exato instante da
+troca de tela** — que é o único momento em que a cortina precisa ser opaca.
+As duas camadas se sobrepõem de propósito (36% + 68% = 104%): encostadas
+exatamente, sobrava uma costura de subpixel na emenda.
 
 **A ideia que faz as três varridas servirem para os catorze lutadores:** elas
 entram como `mask-image`, não como `background-image`. O CSS pinta um retângulo
@@ -213,6 +230,13 @@ py -3.12 ferramentas\preparar_arte.py <pasta-com-os-originais>
 O script inverte a luminância para virar alfa (tinta preta → opaco, papel branco
 → transparente) e grava em **LA**, não RGBA: numa máscara só o alfa conta, e
 guardar três canais de cor idênticos dobrava o arquivo. Total: **727 KB**.
+
+> **Armadilha, e ela vale para qualquer camada nova:** o GSAP, ao animar
+> `scale`, reescreve a propriedade `transform` e **engole o `translate` do
+> CSS**. As camadas centradas por `translate: -50% -50%` iam parar fora do
+> painel assim que recebiam escala. Centre por geometria — `left`, `top`,
+> `width`, `height` —, nunca por `translate`, em qualquer elemento que a
+> timeline vá escalar.
 
 **O que isto aposentou:** a hachura em `repeating-linear-gradient` e a faixa em
 gradiente linear, que eram substitutos enquanto não havia arte. O gradiente era

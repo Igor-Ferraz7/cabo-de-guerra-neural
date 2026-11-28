@@ -35,7 +35,7 @@ SAIDA = Path(__file__).parent.parent / "web" / "arte"
 FAMILIAS = {
     "varrida": ("mascara", 900),
     "mancha": ("mascara", 620),
-    "rasgo": ("mascara", 900),
+    "rasgo": ("mascara", 760),
     "hachura": ("direto", 700),
     "papel": ("direto", 600),
 }
