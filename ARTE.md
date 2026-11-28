@@ -94,7 +94,42 @@ parecidas fariam dois lutadores diferentes parecerem o mesmo de longe.
 caricaturas de pessoas reais, e afirmar cidade ou data de nascimento num
 repositório público seria arriscar errar um fato sobre alguém de verdade.
 
-**Preparo da arte** (`web/img/*.webp`, geradas dos JPEG originais):
+## 2.3.1 Preparo dos retratos (refeito em 28/11)
+
+Os originais chegaram em **4000x4000, ~5 MB cada, 70 MB no conjunto**. Isso
+derrubava a tela de seleção, e o motivo não é a banda: um 4000x4000 RGBA ocupa
+**64 MB de bitmap descomprimido** na memória do navegador depois de
+decodificado, e a decodificação roda na mesma linha de execução que a animação.
+Catorze deles travam qualquer máquina.
+
+```powershell
+py -3.12 ferramentas\preparar_lutadores.py
+```
+
+Lê de `arte-original/lutadores/` e escreve duas saídas:
+
+| saída | tamanho | onde aparece |
+|---|---|---|
+| `web/img/<id>.webp` | 1000x1000 | o painel grande, o close da revelação, a vinheta |
+| `web/img/mini/<id>.webp` | 240x240 | os 14 ícones da grade, os avatares da corda, os cartazes |
+
+**O `mini` existe porque o ícone tem ~50 px na tela e são catorze ao mesmo
+tempo.** Com o arquivo de 1000 px, só para desenhar as miniaturas o navegador
+decodificava 14 milhões de pixels; agora são 800 mil.
+
+**Os originais ficam fora do git** (`arte-original/`, no `.gitignore`). 70 MB
+entram no histórico para sempre e não saem mais.
+
+Resultado: de **70 MB para 1,2 MB**. A página inteira da seleção carrega 2 MB.
+
+Dois defeitos corrigidos junto: o arquivo do Blindado veio como
+`Blindado DJ.webp`, com espaço e maiúsculas, e o `app.js` pede
+`img/blindado.webp` — **aquele retrato estava dando 404**. E o `davi` era o
+único que ainda tinha fundo branco; o recorte dele é feito só pelas **quinas de
+cima**, porque ele veste branco e a roupa encosta na borda de baixo — partindo
+dali, o preenchimento comeria a camisa.
+
+**Preparo da arte** (versão de 26/11, mantida como registro):
 
 - redimensionadas para 1000×1000 — o maior uso na tela tem ~500 px de altura;
 - **fundo cinza recortado para transparente**, por preenchimento a partir das

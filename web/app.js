@@ -32,8 +32,26 @@ const LUTADORES = [
   {id:'virginia',  nome:'Virgínia',        curto:'Virgínia',  ori:'Live das 20h',       estilo:'Dancinha de corte',  cor:'#ff2d8a', fx:50, fy:33, stats:[3,4,3,4]},
 ];
 const ROTULOS = ['Força', 'Velocidade', 'Alcance', 'Técnica'];
-const arte = (f) => `img/${f.id}.webp`;
-LUTADORES.forEach(f => { const i = new Image(); i.src = arte(f); });
+const arte = (f) => `img/${f.id}.webp`;            // 1000px, so o painel grande
+const mini = (f) => `img/mini/${f.id}.webp`;       // 240px, grade e avatares
+
+/* Antes isto carregava os CATORZE retratos de 1000 px de uma vez, no load.
+   Decodificar imagem roda na mesma linha de execucao que a animacao, entao a
+   tela de selecao nascia engasgada. Agora: as miniaturas saem na frente,
+   porque a grade precisa delas para desenhar; os grandes sao decodificados um
+   a um em tempo ocioso, para a primeira troca de lutador nao gaguejar. */
+LUTADORES.forEach(f => { const i = new Image(); i.src = mini(f); });
+
+const ocioso = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+(function aquecerGrandes(n = 0) {
+  if (n >= LUTADORES.length) return;
+  ocioso(() => {
+    const i = new Image();
+    i.src = arte(LUTADORES[n]);
+    const seguir = () => aquecerGrandes(n + 1);
+    (i.decode ? i.decode().then(seguir, seguir) : (i.onload = seguir));
+  });
+})();
 
 // ------------------------------------------------------------- constantes
 const LARGURA_ANALISE = 480;
@@ -508,7 +526,7 @@ function desenharAlvo(alvo, W, H, cor) {
 // ------------------------------------------------------------- selecao
 roster.innerHTML = LUTADORES.map((f, i) => `
   <button class="tile" data-i="${i}" style="--fc:${f.cor}" aria-label="${f.nome}">
-    <span class="in"><img src="${arte(f)}" alt=""
+    <span class="in"><img src="${mini(f)}" alt="" decoding="async"
       style="object-position:${f.fx}% ${f.fy}%;transform:scale(1.75);transform-origin:${f.fx}% ${f.fy}%"></span>
     <span class="marcas"></span><span class="n">${f.curto}</span>
   </button>`).join('');
@@ -643,7 +661,7 @@ function pintarAvatar(p) {
   const el = $('#av' + (p + 1));
   el.style.setProperty('--fc', f.cor);
   const img = el.querySelector('img');
-  img.src = arte(f); img.alt = f.nome;
+  img.src = mini(f); img.alt = f.nome;
   img.style.objectPosition = `${f.fx}% ${f.fy}%`;
   el.querySelector('.nome').textContent = f.curto;
 }
@@ -702,7 +720,7 @@ function mostrarQuem(i) {
   faixa.style.setProperty('--fct', contraste(f.cor));
   faixa.style.setProperty('--jc', i === 0 ? J1 : J2);
   const img = $('#p-retrato');
-  if (!img.src.endsWith(arte(f))) img.src = arte(f);
+  if (!img.src.endsWith(mini(f))) img.src = mini(f);
   $('#p-tag').textContent = i === 0 ? '1P' : '2P';
   $('#p-nome').textContent = f.nome.toUpperCase();
 }
@@ -1188,14 +1206,14 @@ function verificarEventos(g) {
   if (g.estado === 'resultado' && g.ultimo) {
     const f = LUTADORES[P[g.ultimo.vencedor].cur];
     cartaz({ texto: '+' + g.ultimo.pts, sub: 'PARA ' + f.nome.toUpperCase(),
-             cor: f.cor, retrato: arte(f), dur: 1700 });
+             cor: f.cor, retrato: mini(f), dur: 1700 });
   } else if (g.estado === 'fim_rodada') {
     const r = g.ultimaRodada || {};
     if (r.vencedor === 0 || r.vencedor === 1) {
       const f = LUTADORES[P[r.vencedor].cur];
       cartaz({ texto: (RODADAS[r.rodada] || RODADAS.espelho).nome,
                sub: `${f.nome.toUpperCase()} LEVA A RODADA`,
-               cor: f.cor, retrato: arte(f), cheio: true, dur: 2200 });
+               cor: f.cor, retrato: mini(f), cheio: true, dur: 2200 });
     } else {
       cartaz({ texto: 'EMPATE', sub: 'A CORDA NÃO ANDA',
                cor: '#ffe14d', cheio: true, dur: 2000 });
@@ -1211,7 +1229,7 @@ function verificarEventos(g) {
     clearTimeout(czFila);
     czFila = setTimeout(() => cartaz({
       texto: f.nome.toUpperCase(), sub: 'VENCEU!', cor: f.cor,
-      retrato: arte(f), cheio: true, dur: 3000,
+      retrato: mini(f), cheio: true, dur: 3000,
     }), 1050);
   }
 }

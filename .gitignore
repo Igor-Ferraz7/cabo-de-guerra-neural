@@ -22,3 +22,7 @@ registros/**/*.jsonl
 # usa. A de verdade (jogo/mlp_poses.joblib) e o dataset (dados/poses/*.jsonl,
 # só pontos) ficam versionados.
 jogo/mlp_poses_sintetico.joblib
+
+# Originais dos lutadores: 4000x4000, ~70 MB. Ficam no disco, nunca no git.
+# Rode ferramentas/preparar_lutadores.py para gerar o que a web usa.
+arte-original/

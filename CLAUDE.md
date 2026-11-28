@@ -67,7 +67,9 @@ cabo-de-guerra-neural/
 │   ├── index.html                    duas telas: seleção e partida
 │   ├── estilo.css                    identidade visual (travada, ver abaixo)
 │   ├── app.js                        câmera, esqueleto, seleção por gesto e HUD
-│   ├── img/                          8 retratos dos lutadores (.webp)
+│   ├── img/                          14 retratos 1000px + mini/ 240px
+│   │                                 (gerados; originais em arte-original/,
+│   │                                  fora do git - ver ARTE.md 2.3.1)
 │   └── fontes/                       Bangers + Open Sans (locais, sem internet)
 ├── docs/
 │   ├── build_documentacao.py         gera o PDF da documentação de engenharia
