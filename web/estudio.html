@@ -100,12 +100,19 @@ const CENAS = { troca, revelacao, trava, destrava, carga, vinheta };
 /* O molde do painel vem do PRÓPRIO index.html, não de uma cópia colada aqui.
    Assim o estúdio não pode divergir da tela de verdade. */
 async function molde() {
-  const txt = await (await fetch('index.html')).text();
-  const doc = new DOMParser().parseFromString(txt, 'text/html');
-  return {
-    lado: doc.querySelector('#sel1').outerHTML,
-    tile: doc.querySelector('#roster') ? '' : '',
-  };
+  /* Tenta o index.html do jogo. Quando o estúdio é publicado sozinho, o
+     `index.html` passa a ser a página do próprio estúdio e não tem `#sel1`:
+     aí vale a cópia servida como `painel.html`. */
+  for (const arq of ['index.html', 'painel.html']) {
+    try {
+      const resp = await fetch(arq);
+      if (!resp.ok) continue;
+      const doc = new DOMParser().parseFromString(await resp.text(), 'text/html');
+      const lado = doc.querySelector('#sel1');
+      if (lado) return { lado: lado.outerHTML };
+    } catch (e) { /* tenta o próximo */ }
+  }
+  throw new Error('não achei o molde do painel (index.html nem painel.html)');
 }
 
 function pintar(el, f) {
