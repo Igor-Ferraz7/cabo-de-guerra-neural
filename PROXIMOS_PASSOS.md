@@ -64,6 +64,27 @@ corrigir; senão eu falo com o Sandro na apresentação.** No jogo nada muda:
 **Próximo:** gravar eu mesmo com o `coletar.py` hoje para validar de ponta a
 ponta, medir o `imgsz` a 2,5 m, e no sábado a coleta com 3–4 pessoas.
 
+## Andamento (Gabriel, 28/11 de manhã) — primeira coleta real
+
+Gravei só eu (`dados/poses/gabriel.jsonl`, 5.793 quadros, 6 classes, só
+pontos). Treinei com `treinar.py --dados dados/poses` e o jogo já usa a rede
+(`jogo/mlp_poses.joblib`). Relatório: `registros/treino/real-20261128-104034.md`.
+
+| | MLP (6 classes) | regra |
+|---|---|---|
+| acerto, divisão 80/20 (mesma pessoa) | 96,6% | 44,1% |
+| falso positivo nos quadros "nenhuma" (≥ 0,85) | 1% | 3% |
+
+**Cuidado com esses números:** é uma pessoa só, e quadros vizinhos da mesma
+gravação são quase iguais, então o 96,6% é otimista. O número que vale é o
+"pessoa de fora", que só sai com 2+ pessoas gravadas.
+
+O que já dá para dizer: **a regra foi calibrada nas poses do `bot.py` e quebra
+num corpo de verdade.** Em mim ela acerta 12% do saque e 0,5% do braços
+abertos (chama quase tudo de neutra; no polichinelo confunde com Y porque a
+abertura de pernas real não bate com os limiares). A rede aprendeu as poses
+como eu as faço. Isso é o argumento a favor da MLP, mas só fecha com mais gente.
+
 ---
 
 ## 0. Antes de tudo (5 minutos)
