@@ -141,6 +141,18 @@ class Jogo:
     T_FAR_LIMITE = 4.0         # tempo máximo para sacar depois do sinal
     CONF_SAQUE = 0.85          # confiança mínima do classificador
     SAQUE_QUADROS = 2          # quadros seguidos, contra falso positivo
+    # Saque ANTES do sinal entrega a rodada, entao precisa durar mais: com 2
+    # quadros, uma mao passando pela cintura enquanto o jogador se ajeitava ja
+    # dava a vitoria ao outro (visto em jogo, 29/11). A reacao depois do sinal
+    # continua com 2, porque ali cada quadro e tempo de reacao.
+    QUEIMA_QUADROS = 5
+
+    # Prontidao: Faroeste e Polichinelo so saem da preparacao quando os DOIS
+    # estao em neutra (bracos para baixo) por T_PRONTO seguidos. Passado
+    # T_PRONTO_MAX a etapa segue assim mesmo - na feira o jogo nao pode ficar
+    # parado porque a rede nao reconheceu a neutra de alguem.
+    T_PRONTO = 0.8
+    T_PRONTO_MAX = 10.0
 
     # quanto cada rodada puxa a corda. Somam 4, que é o limite: quem ganhar as
     # três leva a corda até a ponta.
@@ -184,6 +196,11 @@ class Jogo:
         self.tutorial = True
         self._zerar_faroeste()
         self._zerar_polichinelo()
+        self._zerar_prontidao()
+
+    def _zerar_prontidao(self):
+        self.pronto_desde = [None, None]
+        self.prontos = [False, False]
 
     def _zerar_polichinelo(self):
         self.polichinelos = [0, 0]
@@ -202,6 +219,26 @@ class Jogo:
     def ir(self, estado):
         self.estado, self.t0 = estado, time.time()
         self.ultimo_tique = time.time()
+        if estado in ("far_prepara", "poli_prepara"):
+            self._zerar_prontidao()
+
+    def _ambos_prontos(self, jogadores, t_min):
+        """Os dois em neutra por T_PRONTO seguidos, com pelo menos t_min de
+        etapa (para a instrucao aparecer). Depois de T_PRONTO_MAX, segue."""
+        agora = time.time()
+        for i in (0, 1):
+            classe, _ = self.classificador.prever(jogadores[i]["kp"], jogadores[i]["cf"])
+            if classe == "neutra":
+                if self.pronto_desde[i] is None:
+                    self.pronto_desde[i] = agora
+            else:
+                self.pronto_desde[i] = None
+            self.prontos[i] = (self.pronto_desde[i] is not None
+                               and agora - self.pronto_desde[i] >= self.T_PRONTO)
+        passou = agora - self.t0
+        if passou < t_min:
+            return False
+        return all(self.prontos) or passou >= self.T_PRONTO_MAX
 
     def restante(self, dur):
         return max(0.0, dur - (time.time() - self.t0))
@@ -241,6 +278,7 @@ class Jogo:
                 self.proxima_rodada()
             return
         if len(jogadores) < 2:
+            self._zerar_prontidao()   # quem voltar tem de ficar pronto de novo
             return  # pausa enquanto alguém sai do quadro
 
         if ts is not None:
@@ -318,7 +356,9 @@ class Jogo:
     def _faroeste(self, jogadores, ts):
         e = self.estado
         if e == "far_prepara":
-            if self.restante(self.T_FAR_PREPARA) == 0:
+            if self._ambos_prontos(jogadores, self.T_FAR_PREPARA):
+                self.saque_seguidos = [0, 0]
+                self.ts_primeiro_saque = [None, None]
                 self.ir("far_espera")
             return
 
@@ -326,7 +366,7 @@ class Jogo:
 
         if e == "far_espera":
             for i in (0, 1):
-                if sacou[i]:
+                if self.saque_seguidos[i] >= self.QUEIMA_QUADROS:
                     self.queimou[i] = True
             if any(self.queimou):
                 self.fechar_faroeste()
@@ -375,7 +415,7 @@ class Jogo:
     # ------------------------------------------------------------ Polichinelo
     def _polichinelo(self, jogadores):
         if self.estado == "poli_prepara":
-            if self.restante(self.T_POLI_PREPARA) == 0:
+            if self._ambos_prontos(jogadores, self.T_POLI_PREPARA):
                 self.ir("poli")
             return
 
@@ -730,6 +770,7 @@ def criar_app(args):
                         "vencedor": jogo.vencedor,
                         "reacao": list(jogo.reacao),
                         "queimou": list(jogo.queimou),
+                        "prontos": list(jogo.prontos),
                         "janela": round(jogo.janela_empate),
                         "polichinelos": list(jogo.polichinelos),
                         "tutorial": jogo.tutorial,

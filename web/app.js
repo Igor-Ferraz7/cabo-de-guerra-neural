@@ -878,6 +878,14 @@ function mostrarQuem(i) {
   $('#p-nome').textContent = f.nome.toUpperCase();
 }
 
+/* Faroeste e Polichinelo so comecam com os dois de bracos para baixo
+   (servidor.py, _ambos_prontos). Enquanto isso, a dica diz quem falta. */
+function textoProntos(g, pedido, depois) {
+  const p = g.prontos || [false, false];
+  if (p[0] && p[1]) return depois;
+  return ['1P', '2P'].map((n, i) => p[i] ? `${n} ✔ pronto` : `${n}: ${pedido}`).join(' · ');
+}
+
 function atualizarHUD() {
   if (aviso || !dados) {
     mostrarQuem(null);
@@ -908,8 +916,8 @@ function atualizarHUD() {
     titulo = '';
   } else if (g.estado === 'poli_prepara') {
     titulo = 'PREPARAR!';
-    dica = 'braços embaixo';
-    contagem = Math.ceil(restante); verContagem = true;
+    dica = textoProntos(g, 'braços embaixo', 'prontos! já vai começar');
+    contagem = Math.ceil(restante); verContagem = restante > 0;
   } else if (g.estado === 'poli') {
     titulo = 'POLICHINELO!';
     verSem = true; rotulo = 'POLICHINELOS';
@@ -917,8 +925,8 @@ function atualizarHUD() {
     dica = `${Math.ceil(restante)} s`;
   } else if (g.estado === 'far_prepara') {
     titulo = 'FAROESTE';
-    dica = 'braços para baixo · ao sinal, mãos na cintura';
-    contagem = Math.ceil(restante); verContagem = true;
+    dica = textoProntos(g, 'braços para baixo', 'ao sinal, mãos na cintura');
+    contagem = Math.ceil(restante); verContagem = restante > 0;
   } else if (g.estado === 'far_espera') {
     titulo = 'ESPEREM O SINAL...';
     dica = 'quem sacar antes entrega a rodada';
