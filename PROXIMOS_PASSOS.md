@@ -87,6 +87,34 @@ como eu as faço. Isso é o argumento a favor da MLP, mas só fecha com mais gen
 
 ---
 
+## Andamento (Igor, 28/11 à noite) — a rede está rodando aqui
+
+Instalei `scikit-learn` e `joblib` nesta máquina (não estavam, e não estavam no
+`requirements.txt`): o servidor subia imprimindo `[aviso] MLP não carregou` e
+rodava a **regra**, sem ninguém perceber. Agora `classificador_padrao()`
+devolve a sua `ClassificadorMLP`.
+
+Duas coisas para você saber antes de voltar ao código:
+
+**1. `jogo/bot.py --classificador` agora dá 0% com a MLP.** Não está quebrada.
+Ela responde `nenhuma` com confiança 1,000 até para um "Y" sintético perfeito.
+Conferi que **não é escala**: os vetores reais vão de −2,03 a +1,74
+(média |v| 0,609) e os do bot de −1,87 a +1,45 (0,715). É o espelho exato do
+que você mediu: a regra foi calibrada nos bonecos e quebra em gente; a rede
+foi treinada em gente e não reconhece boneco. Para os testes de máquina de
+estados e pontuação continuarem valendo, rode-os com `CLASSIFICADOR=regra`.
+
+**2. O plano B automático é perigoso agora.** `classificador_padrao()` cai na
+regra sozinha quando o modelo não carrega, com um aviso de uma linha. Só que
+você mediu a regra em **12% do saque** numa pessoa de verdade. Cair nela na
+feira é pior do que falhar de forma visível. Vale conferir, na montagem de
+segunda, que esse aviso **não** aparece.
+
+Nada disto muda a sua prioridade: o número que falta continua sendo o de
+**pessoa de fora**, com 3–4 pessoas gravadas.
+
+---
+
 ## 0. Antes de tudo (5 minutos)
 
 ```powershell

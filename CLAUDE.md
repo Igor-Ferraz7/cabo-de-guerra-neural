@@ -331,14 +331,43 @@ de jogar a partida inteira com duas pessoas. Teclas, ou botoes na aba JOGO:
 faroeste → espelho → polichinelo → `fim`; `ko` com lado 0 e 1 da corda −4 e
 +4 e vencedor 0 e 1.
 
-**O modelo do Cardoso NAO carrega nesta maquina (achado em 28/11).**
-`jogo/mlp_poses.joblib` existe (56 KB, treinado em 28/11), mas nem `joblib`
-nem `scikit-learn` estao instalados aqui: ao subir o servidor sai
-`[aviso] MLP nao carregou (No module named 'joblib')` e o jogo cai na **regra
-geometrica**. Nao quebra nada — e esse e o problema, porque passa despercebido
-e **o banner afirma que ha uma rede treinada pela equipe**. Os dois pacotes
-foram para o `requirements.txt`. Na montagem de segunda, conferir que o aviso
-**nao** aparece.
+**A MLP esta ativa nesta maquina, e o `bot.py` deixou de servir para avalia-la
+(28/11).** `scikit-learn` e `joblib` foram instalados e entraram no
+`requirements.txt`; `classificador_padrao()` agora devolve `ClassificadorMLP`
+(6 classes: `T, Y, bracos_abertos, nenhuma, neutra, saque`).
+
+| teste | regra | MLP |
+|---|---|---|
+| poses do gerador (`bot.py --classificador`, ruido 6°) | 100% | **0%** |
+| falso positivo a mais de 25° de qualquer pose, conf ≥ 0,85 | 38% | 0% |
+| `dados/poses/gabriel.jsonl` (5.793 quadros, 1 pessoa) | — | 98,8% |
+| saque, em pessoa de verdade (medido pelo Gabriel) | **12%** | — |
+
+**Os 0% nao significam que a MLP esta quebrada.** Nos bonecos ela responde
+`nenhuma` com confianca 1,000, ate para um "Y" perfeito. Nao e erro de escala
+— vetores reais vao de −2,03 a +1,74 (media |v| 0,609), os do bot de −1,87 a
++1,45 (0,715), mesma faixa. E que cada classificador so acerta na distribuicao
+de onde saiu: **a regra foi calibrada nos bonecos do `bot.py` e o Gabriel
+mediu que ela quebra num corpo real (12% do saque, 0,5% de bracos abertos); a
+MLP foi treinada num corpo real e nao reconhece boneco.** Os dois resultados
+sao o mesmo fenomeno visto dos dois lados.
+
+Duas consequencias praticas:
+
+1. **`bot.py --classificador` nao avalia mais a MLP.** Para os testes de
+   maquina de estados e pontuacao continuarem valendo, rodar com
+   `CLASSIFICADOR=regra` (medido: volta aos 100% / 38%). O numero que vale
+   para a MLP e o de pessoa de fora, que ainda nao existe.
+2. **O plano B automatico virou armadilha.** `classificador_padrao()` cai na
+   regra sozinho se o `joblib` faltar, imprimindo um aviso de uma linha — e
+   foi exatamente o que aconteceu aqui sem ninguem notar. So que a regra foi
+   medida em **12% do saque** numa pessoa de verdade: cair nela na feira e
+   pior que falhar alto. **Conferir na montagem de segunda que o aviso
+   `[aviso] MLP nao carregou` NAO aparece ao subir o servidor.**
+
+**O que continua sem medida:** a MLP numa pessoa que nao gravou. Os 98,8% sao
+sobre os dados do proprio treino e nao podem ser apresentados como
+generalizacao. E o teste barato de `PROXIMOS_PASSOS.md`, e segue por fazer.
 
 **Cor das rodadas e contorno dos retratos (28/11).**
 
