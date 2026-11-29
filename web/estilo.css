@@ -378,16 +378,26 @@ body.selecionando #teclas { display: none; }
   padding: 1.2vmin 1.8vmin 3.4vmin;   /* espaco para a legenda de teclas */
   background: rgba(10,8,12,0.92); border-top: 4px solid #000;
 }
+/* A rodada ativa era texto PRETO sobre amarelo --cap. Lido de perto passa; de
+   longe, na TV do estande, nao. Agora o texto e creme nas tres, e a ativa se
+   distingue pelo CONTORNO e pela sombra na cor de destaque - nao pela cor da
+   letra. Texto claro sobre fundo escuro e o unico par que funciona nas tres ao
+   mesmo tempo: pintar o fundo de amarelo obrigaria a letra a voltar ao preto. */
 .chip {
   display: flex; align-items: center; gap: 1.1vmin;
   padding: 0.9vmin 1.2vmin; border: 3px solid #000; background: #1a1620;
-  opacity: 0.5; transform: skew(-7deg);
+  color: var(--papel); opacity: 0.62; transform: skew(-7deg);
 }
 .chip > * { transform: skew(7deg); }
-.chip.ativo { background: var(--cap); color: var(--tinta); opacity: 1; box-shadow: 4px 4px 0 #000; }
+.chip.ativo {
+  background: #0d0b11; color: var(--papel); opacity: 1;
+  border-color: var(--cap); box-shadow: 4px 4px 0 var(--cap);
+}
+.chip.ativo .chip-n { color: var(--cap); }
+.chip.ativo .chip-s { color: var(--cy); }
 .chip-n { font-family: 'Bangers', Impact, sans-serif; font-weight: 400; font-size: 2.4vmin; width: 2.6vmin; }
-.chip-t { font-family: 'Bangers', Impact, sans-serif; font-weight: 400; font-size: 1.7vmin; }
-.chip-s { font: 400 1.25vmin 'OS', sans-serif; margin-top: 0.2vmin; }
+.chip-t { font-family: 'Bangers', Impact, sans-serif; font-weight: 400; font-size: 1.8vmin; }
+.chip-s { font: 400 1.3vmin 'OS', sans-serif; margin-top: 0.2vmin; color: #cfc8ba; }
 
 #teclas {
   position: fixed; left: 0; right: 0; bottom: 0.3vmin; text-align: center;
@@ -898,3 +908,68 @@ body.selecionando::after {
   40%  { opacity: 1; transform: scale(1.1) rotate(2deg); }
   100% { opacity: 0.85; transform: scale(1) rotate(0deg); }
 }
+
+/* ====================================================== abas da configuracao
+   A lista de ajustes passou de uma tela de rolagem. Separada em CAMERA (o que
+   se mexe no estande, na montagem), AUDIO (uma vez, e nao se mexe mais) e JOGO
+   (ensaio, tutorial, registro de teste). */
+#cfg-abas {
+  display: flex; gap: 0; border-bottom: 5px solid #000;
+  background: rgba(0, 0, 0, 0.45);
+}
+.cfg-aba-b {
+  flex: 1; font-size: 1.9vmin; letter-spacing: 0.1em;
+  padding: 0.9vmin 0.6vmin 0.65vmin;
+  background: transparent; color: #8e8678; border: 0;
+  border-right: 3px solid #000;
+  cursor: url('cursores/mao.svg') 14 2, pointer;
+}
+.cfg-aba-b:last-child { border-right: 0; }
+.cfg-aba-b:hover { color: var(--papel); background: rgba(255, 248, 231, 0.07); }
+.cfg-aba-b.ativa {
+  background: var(--cap); color: var(--tinta);
+  box-shadow: inset 0 -0.6vmin 0 rgba(0, 0, 0, 0.35);
+}
+
+/* ====================================================== aba de audio */
+#cfg-volumes { display: flex; flex-direction: column; gap: 0.8vmin; margin-top: 1.2vmin; }
+#cfg-som-info {
+  margin-top: 1.2vmin; font: 400 1.4vmin/1.5 'OS', sans-serif; color: var(--cy);
+}
+#cfg-som-info.falta { color: #ff9a6b; }
+.cam.mudo { background: #6b6373; color: var(--papel); box-shadow: 4px 4px 0 #000; }
+
+/* ============================================ contorno sombreado dos retratos
+   Sem isto o retrato e um recorte chapado colado sobre a cor de fundo: a borda
+   do PNG encosta na cor sem nenhuma transicao, e le-se como colagem.
+   Duas sombras de deslocamento ZERO empilhadas fazem o contorno - a segunda
+   escurece o que a primeira deixou claro, e o resultado e um halo curto em vez
+   de brilho largo. A terceira, deslocada, e a sombra projetada: e ela que poe
+   o personagem NA FRENTE do fundo em vez de dentro dele.
+
+   `drop-shadow` segue o canal alfa, nao a caixa: contorna o desenho, nao o
+   retangulo - e por isso que nao da para fazer isto com `box-shadow`.
+
+   Custo: a figura so e re-rasterizada quando muda. O `respira` tem `steps(2)`,
+   ou seja dois estados por ciclo de 1,6 s, e nao um valor novo por quadro. */
+.quadro .fig,
+.quadro .fx-ant {
+  filter:
+    drop-shadow(0 0 3px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 3px rgba(0, 0, 0, 0.85))
+    drop-shadow(8px 13px 11px rgba(0, 0, 0, 0.45));
+}
+
+/* a silhueta do corte e chapada de proposito (brightness(0) invert(1)): um
+   contorno nela apagaria justamente o que faz o corte ser seco */
+
+/* nos avatares da partida a figura tem 7,4vmin: a mesma sombra em escala */
+.avatar img {
+  filter:
+    drop-shadow(0 0 2px rgba(0, 0, 0, 0.9))
+    drop-shadow(2px 3px 3px rgba(0, 0, 0, 0.5));
+}
+
+/* No retrato do cartaz NAO entra contorno: ele e `object-fit: cover` dentro de
+   uma caixa de 15vmin, e a sombra apareceria cortada na borda da caixa - pior
+   que sem sombra nenhuma. O mesmo vale para os icones da grade. */

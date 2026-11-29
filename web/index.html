@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cabo de Guerra Neural</title>
-<link rel="stylesheet" href="estilo.css?v=3">
+<link rel="stylesheet" href="estilo.css?v=4">
 </head>
 <body class="selecionando">
 
@@ -185,14 +185,27 @@
 
 </section>
 
-<!-- ================================================= configuracao -->
+<!-- ================================================= configuracao
+     Tres abas, porque a lista virou longa demais para uma rolagem: o que se
+     ajusta no estande (camera) e o que se ajusta uma vez (som) nao se
+     procuram juntos. -->
 <section id="config" class="escondido">
   <div class="cfg-caixa">
     <header class="cfg-topo">
       <h2 class="bangers grito">CONFIGURA&Ccedil;&Atilde;O</h2>
       <button id="cfg-fechar" class="bangers">FECHAR</button>
     </header>
+
+    <nav id="cfg-abas">
+      <button class="cfg-aba-b ativa bangers" data-aba="camera">C&Acirc;MERA</button>
+      <button class="cfg-aba-b bangers" data-aba="audio">&Aacute;UDIO</button>
+      <button class="cfg-aba-b bangers" data-aba="jogo">JOGO</button>
+    </nav>
+
     <div class="cfg-corpo">
+
+      <!-- ---------------------------------------------------- aba CAMERA -->
+      <div class="cfg-aba" data-aba="camera">
       <h3 class="bangers">C&Acirc;MERA</h3>
       <div id="cfg-cameras"></div>
       <p id="cfg-info"></p>
@@ -204,8 +217,55 @@
       <h3 class="bangers" style="margin-top:2.2vmin">IMAGEM</h3>
       <div id="cfg-controles"></div>
       <p class="cfg-pe" id="cfg-caps"></p>
+      </div>
 
-      <h3 class="bangers" style="margin-top:2.2vmin">INSTRU&Ccedil;&Otilde;ES</h3>
+      <!-- ---------------------------------------------------- aba AUDIO -->
+      <div class="cfg-aba escondido" data-aba="audio">
+        <h3 class="bangers">M&Uacute;SICA E EFEITOS</h3>
+        <div id="cfg-som">
+          <button id="cfg-mudo" class="cam">
+            <span class="n">M</span>
+            <span class="rot">Som ligado</span>
+            <span class="marca"></span>
+          </button>
+        </div>
+
+        <div id="cfg-volumes">
+          <div class="aj">
+            <span class="aj-rot">Volume da m&uacute;sica</span>
+            <input type="range" id="cfg-vol-musica" min="0" max="100" step="1">
+            <span class="aj-val" id="cfg-vol-musica-v"></span>
+          </div>
+          <div class="aj">
+            <span class="aj-rot">Volume dos efeitos</span>
+            <input type="range" id="cfg-vol-efeitos" min="0" max="100" step="1">
+            <span class="aj-val" id="cfg-vol-efeitos-v"></span>
+          </div>
+        </div>
+
+        <p id="cfg-som-info"></p>
+
+        <p class="cfg-pe">
+          A m&uacute;sica toca em la&ccedil;o na sele&ccedil;&atilde;o e na partida, sem reiniciar na troca
+          de tela. O navegador s&oacute; libera som depois da primeira tecla ou clique:
+          se nada sair, aperte uma tecla.
+        </p>
+        <p class="cfg-pe">
+          <b>O sinal do Faroeste n&atilde;o tem som, de prop&oacute;sito.</b>
+          O tempo de rea&ccedil;&atilde;o &eacute; medido a partir do quadro em que o sinal aparece, e
+          o ouvido reage antes do olho &mdash; som ali mudaria o que est&aacute; sendo medido,
+          e o barulho do sal&atilde;o deixaria a disputa injusta.
+        </p>
+        <p class="cfg-pe">
+          O arquivo da m&uacute;sica (<code>web/musica/tema.mp4</code>) &eacute; faixa comercial e
+          <b>n&atilde;o vai no reposit&oacute;rio</b>, que &eacute; p&uacute;blico. Sem o arquivo, o jogo roda
+          inteiro, s&oacute; sem m&uacute;sica.
+        </p>
+      </div>
+
+      <!-- ---------------------------------------------------- aba JOGO -->
+      <div class="cfg-aba escondido" data-aba="jogo">
+      <h3 class="bangers">INSTRU&Ccedil;&Otilde;ES</h3>
       <div id="cfg-tut">
         <button id="cfg-tutorial" class="cam">
           <span class="n">I</span>
@@ -258,6 +318,8 @@
         <b>Nenhuma imagem &eacute; gravada.</b> Com o modo ensaio ligado o teste
         entra como <b>simulado</b>; sen&atilde;o, como <b>real</b>.
       </p>
+      </div>
+
     </div>
   </div>
 </section>
@@ -270,7 +332,7 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/howler.min.js"></script>
-<script src="app.js?v=3"></script>
-<script type="module" src="fx/index.js?v=1"></script>
+<script src="app.js?v=4"></script>
+<script type="module" src="fx/index.js?v=2"></script>
 </body>
 </html>

@@ -260,6 +260,51 @@ O código anterior puxava a corda a cada turno do Espelho e tratava essa rodada 
 
 Medido depois da mudança: **todas as partidas terminam**, mediana de 2 turnos e **49 s**. Bot com precisão 0,85 ganha de 0,60 por 52 a 8 em 60 partidas. Com as três rodadas, a partida deve fechar perto de 90 s.
 
+**Música tema e painel de configuração em abas (28/11).**
+
+- A música é `web/musica/tema.mp4` (arranjo da trilha de *The King of Fighters
+  '97*). Toca **em laço**, na seleção e na partida, sem reiniciar na troca de
+  tela — é a mesma página.
+- **O arquivo não vai no git.** O repositório é público por causa da AGPL da
+  Ultralytics, e subir faixa comercial para repositório público é
+  redistribuir. Está no `.gitignore`; o jogo procura e, se não achar, roda
+  inteiro sem música. Ver `LICENCAS.md`.
+- `html5: true` de propósito: é um `.mp4` **com faixa de vídeo dentro**, e o
+  caminho WebAudio chamaria `decodeAudioData` num container de vídeo. Além
+  disso são 6,5 MB, que em WebAudio virariam PCM na memória.
+- **O laço é ligado no próprio elemento `<audio>`** (`no.loop = true` no
+  `onplay`). O `loop: true` do Howl, em modo HTML5, é feito por um
+  temporizador do Howler — e temporizador de 5 min erra se a aba for
+  congelada, coisa que uma manhã inteira de feira produz. **Medido:** pulando
+  para 2 s do fim, 4,5 s depois a faixa estava em 2,26 s, sem pausa.
+- **Dois volumes separados**, música e efeitos: a música fica alta no estande
+  vazio e baixa quando alguém joga, sem levar os efeitos junto. Por isso
+  `Howler.volume()` (que é global) ficou **fixo em 1** e cada volume é
+  aplicado no seu lugar — no `play()` dos efeitos e no `volume()` da música.
+- Configuração em **três abas**: CÂMERA (o que se mexe na montagem), ÁUDIO
+  (uma vez) e JOGO (tutorial, ensaio, registro). A lista já não cabia numa
+  rolagem só.
+- **Teclado não é atalho dentro de um `<input>`** (corrigido junto): escrever o
+  nome do teste no painel disparava tela cheia no `t`, ensaio no `e` e
+  registro no `l`.
+
+**Cor das rodadas e contorno dos retratos (28/11).**
+
+- Os chips de rodada eram texto **preto sobre amarelo** na rodada ativa. De
+  perto passa; na TV do estande, não. Agora o texto é creme nos três, e a
+  ativa se distingue pelo **contorno e pela sombra** na cor de destaque. Texto
+  claro sobre fundo escuro é o único par que funciona nos três ao mesmo tempo:
+  manter o fundo amarelo obrigaria a letra a voltar ao preto.
+- Os retratos ganharam **contorno sombreado** (`drop-shadow`): sem ele a borda
+  do recorte encosta na cor chapada do fundo sem transição nenhuma e lê-se
+  como colagem. São três sombras — duas de deslocamento zero empilhadas, que
+  fazem o halo curto, e uma deslocada, que é a sombra projetada e põe o
+  personagem **na frente** do fundo. `drop-shadow` segue o canal alfa, não a
+  caixa, e é por isso que `box-shadow` não serviria.
+- **Não** entra contorno no retrato do cartaz nem nos ícones da grade: os dois
+  são `object-fit: cover` preenchendo a caixa, e a sombra apareceria cortada
+  na borda — pior que sombra nenhuma.
+
 **Sem cache.** O servidor manda `Cache-Control: no-store` em tudo. Sem isso o navegador continuava rodando o `app.js` antigo depois de editar o arquivo — o sintoma é "mudei o código e nada aconteceu".
 
 **Seleção de lutador (`web/`):** **14 retratos** (trocados em 26/11; eram 8 do protótipo "Punho de Nanquim"). A lista, as cores e o preparo das imagens estão em `ARTE.md`. Vários são caricaturas de pessoas reais — ver a ressalva em `LICENCAS.md`, que mudou quando o repositório virou público. A escolha é feita **pelo corpo**, com os mesmos pontos do YOLO — numa feira os jogadores estão a 2,5 m do notebook, longe do teclado:

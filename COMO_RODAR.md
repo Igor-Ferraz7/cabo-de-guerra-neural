@@ -191,7 +191,24 @@ funciona inteiro sem ela, porque o `app.js` só avisa o que aconteceu
 
 | Tecla | O que faz |
 |---|---|
-| `M` | liga e desliga o som |
+| `M` | liga e desliga o som (música **e** efeitos) |
+| `C` | abre a configuração, onde fica a aba **ÁUDIO** |
+
+### Música tema
+
+A música toca **em laço**, na seleção e na partida, sem reiniciar na troca de
+tela — é a mesma página, e recomeçar a faixa a cada visitante daria um pulo
+audível.
+
+O arquivo é `web/musica/tema.mp4` e **não está no git** (é faixa comercial, e o
+repositório é público — ver `LICENCAS.md`). Quem for montar o estande copia o
+arquivo a mão para essa pasta. **Sem o arquivo o jogo roda inteiro, só sem
+música**, e a aba ÁUDIO diz isso em vez de dar erro.
+
+Música e efeitos têm **volumes separados**, na aba ÁUDIO: a música fica alta no
+estande vazio, chamando gente, e baixa quando alguém está jogando, sem levar os
+efeitos junto. Os dois volumes ficam gravados no navegador.
+
 
 **Se aparecer `SOM: APERTE T` no canto**, o navegador ainda não liberou o
 áudio. Ele só libera depois de um clique ou uma tecla, e aqui a seleção é feita

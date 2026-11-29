@@ -26,3 +26,10 @@ jogo/mlp_poses_sintetico.joblib
 # Originais dos lutadores: 4000x4000, ~70 MB. Ficam no disco, nunca no git.
 # Rode ferramentas/preparar_lutadores.py para gerar o que a web usa.
 arte-original/
+
+# A musica tema e uma faixa comercial (trilha de The King of Fighters '97, SNK).
+# O repositorio e PUBLICO por obrigacao da AGPL da Ultralytics, e subir um rip
+# de trilha comercial para um repositorio publico e redistribuir obra de
+# terceiro. O jogo le o arquivo se ele existir e segue sem musica se nao
+# existir - ver web/fx/som.js. Quem for montar o estande copia o arquivo a mao.
+web/musica/

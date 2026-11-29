@@ -204,8 +204,99 @@ async function trocarCamera(id) {
 function abrirConfig(sim) {
   elConfig.classList.toggle('escondido', !sim);
   document.body.classList.toggle('configurando', sim);
-  if (sim) { listarCameras(); pintarControles(); }
+  if (sim) abrirAba(abaAtual);
+  // o relogio so corre com o painel aberto na aba de audio: ele existe para
+  // ver a musica passar de "esperando uma tecla" para "tocando"
+  clearInterval(relogioSom); relogioSom = null;
+  if (sim && abaAtual === 'audio') relogioSom = setInterval(pintarSom, 600);
 }
+
+/* ------------------------------------------------------- abas da configuracao
+   Tres: CAMERA (o que se mexe na montagem do estande), AUDIO (uma vez) e JOGO
+   (ensaio, tutorial, registro). A aba escolhida sobrevive ao fechar o painel:
+   quem esta enquadrando a camera abre e fecha varias vezes seguidas. */
+let abaAtual = 'camera';
+let relogioSom = null;
+
+function abrirAba(nome) {
+  abaAtual = nome;
+  document.querySelectorAll('.cfg-aba-b')
+    .forEach((b) => b.classList.toggle('ativa', b.dataset.aba === nome));
+  document.querySelectorAll('.cfg-aba')
+    .forEach((d) => d.classList.toggle('escondido', d.dataset.aba !== nome));
+
+  clearInterval(relogioSom); relogioSom = null;
+  if (nome === 'camera') { listarCameras(); pintarControles(); }
+  if (nome === 'audio') { pintarSom(); relogioSom = setInterval(pintarSom, 600); }
+}
+
+$('#cfg-abas').addEventListener('click', (e) => {
+  const b = e.target.closest('.cfg-aba-b');
+  if (b) abrirAba(b.dataset.aba);
+});
+
+/* ------------------------------------------------------------------- audio
+   O app.js nao importa a camada de efeitos (ver o cabecalho de fx/index.js):
+   fala com ela por `window.FX`. Se ela nao carregar, o painel diz isso em vez
+   de dar erro, e o jogo continua. */
+const som = () => (window.FX && window.FX.som) || null;
+
+function pintarSom() {
+  const s = som();
+  const info = $('#cfg-som-info');
+  const bt = $('#cfg-mudo');
+  const mus = $('#cfg-vol-musica');
+  const ef = $('#cfg-vol-efeitos');
+
+  if (!s || !s.carregado) {
+    info.textContent = s
+      ? 'O navegador nao carregou o audio. O jogo roda inteiro, sem som.'
+      : 'A camada de efeitos nao carregou. O jogo roda inteiro, sem som.';
+    info.classList.add('falta');
+    return;
+  }
+
+  bt.classList.toggle('mudo', s.mudo);
+  bt.classList.toggle('ligado', !s.mudo);
+  bt.querySelector('.rot').textContent = s.mudo ? 'Som desligado' : 'Som ligado';
+  bt.querySelector('.marca').textContent = s.mudo ? 'MUDO' : 'LIGADO';
+
+  // nao reescrever o controle que esta sendo arrastado: o valor pularia
+  if (document.activeElement !== mus) mus.value = Math.round(s.volMusica * 100);
+  if (document.activeElement !== ef) ef.value = Math.round(s.volEfeitos * 100);
+  $('#cfg-vol-musica-v').textContent = `${mus.value}%`;
+  $('#cfg-vol-efeitos-v').textContent = `${ef.value}%`;
+
+  let t, falta = false;
+  if (s.mudo) t = 'Mudo. Nada toca.';
+  else if (!s.musicaExiste()) {
+    t = 'Nao achei web/musica/tema.mp4. O jogo roda inteiro, so sem musica.';
+    falta = true;
+  } else if (s.musicaTocando()) t = 'Musica tocando em laco.';
+  else {
+    t = 'Esperando uma tecla ou um clique: o navegador nao libera som antes disso.';
+    falta = true;
+  }
+  info.textContent = t;
+  info.classList.toggle('falta', falta);
+}
+
+$('#cfg-mudo').addEventListener('click', () => {
+  const s = som();
+  if (s) { s.alternarMudo(); s.musicaLigar(); }
+  pintarSom();
+});
+$('#cfg-vol-musica').addEventListener('input', (e) => {
+  const s = som();
+  if (s) { s.ajustarMusica(e.target.value / 100); s.musicaLigar(); }
+  pintarSom();
+});
+$('#cfg-vol-efeitos').addEventListener('input', (e) => {
+  const s = som();
+  // um `tic` a cada arrasto: sem isto nao da para ouvir o que se esta ajustando
+  if (s) { s.ajustarEfeitos(e.target.value / 100); s.tocar('tic', 1); }
+  pintarSom();
+});
 
 $('#btn-config').addEventListener('click', () => abrirConfig(true));
 $('#cfg-fechar').addEventListener('click', () => abrirConfig(false));
@@ -921,6 +1012,11 @@ tiles.forEach((t, i) => {
 
 document.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
+
+  /* Digitando num campo, letra e letra - nao atalho. Sem isto, escrever o nome
+     do teste no painel disparava tela cheia no `t`, ensaio no `e`, registro no
+     `l`... O Escape passa, para fechar o painel de dentro do campo. */
+  if (e.target.tagName === 'INPUT' && e.key !== 'Escape') return;
 
   if (k === 't') {                                  // tela cheia
     if (document.fullscreenElement) document.exitFullscreen();
