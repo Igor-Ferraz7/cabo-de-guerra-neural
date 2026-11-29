@@ -796,6 +796,14 @@ function irParaPartida() {
      comeca pelo Faroeste (ORDEM = ["faroeste", ...]). Aqui o cliente ainda nao
      sabe qual rodada e: ele acabou de mandar 'comecar'. Entao o cartaz fica
      pendente e sai em pintarRodada(), com a rodada que o servidor mandar. */
+  /* A partida comeca sempre pelo Faroeste, mas o primeiro quadro do servidor
+     so chega depois da primeira inferencia do torch, que leva 3-4 s. Sem isto
+     a tela fica esses segundos mostrando a rodada da partida ANTERIOR - ou,
+     na primeira partida, o que estiver escrito no index.html.
+     ANTES de marcar o cartaz como pendente, de proposito: assim esta chamada
+     so acerta a pilula e os chips, e o CARTAZ continua saindo com a rodada
+     que o servidor mandar, nao com um palpite do cliente. */
+  pintarRodada({ rodada: 'faroeste', estado: 'espera' });
   cartazEntradaPendente = true;
 }
 function voltarParaSelecao() {
@@ -1251,7 +1259,7 @@ function mostrarTutorial(g, restante) {
   const ver = g.estado === 'tutorial';
   elTutorial.classList.toggle('escondido', !ver);
   if (!ver) return;
-  const r = RODADAS[g.rodada] || RODADAS.espelho;
+  const r = RODADAS[g.rodada] || RODADAS.faroeste;
   const t = TUTORIAIS[g.rodada] || TUTORIAIS.espelho;
   $('#tut-n').textContent = r.n;
   $('#tut-titulo').textContent = r.nome;
@@ -1281,7 +1289,7 @@ function mostrarSinal(sim) {
 }
 
 function pintarRodada(g) {
-  const r = RODADAS[g.rodada] || RODADAS.espelho;
+  const r = RODADAS[g.rodada] || RODADAS.faroeste;
   if (cartazEntradaPendente && g.rodada) {
     cartazEntradaPendente = false;
     cartaz({ texto: `RODADA ${r.n}`, sub: r.nome, cor: '#ffe14d', cheio: true, dur: 1800 });
@@ -1357,7 +1365,7 @@ function verificarEventos(g) {
     const r = g.ultimaRodada || {};
     if (r.vencedor === 0 || r.vencedor === 1) {
       const f = LUTADORES[P[r.vencedor].cur];
-      cartaz({ texto: (RODADAS[r.rodada] || RODADAS.espelho).nome,
+      cartaz({ texto: (RODADAS[r.rodada] || RODADAS.faroeste).nome,
                sub: `${f.nome.toUpperCase()} LEVA A RODADA`,
                cor: f.cor, retrato: mini(f), cheio: true, dur: 2200 });
     } else {

@@ -288,6 +288,25 @@ Medido depois da mudança: **todas as partidas terminam**, mediana de 2 turnos e
   nome do teste no painel disparava tela cheia no `t`, ensaio no `e` e
   registro no `l`.
 
+**A partida abria anunciando "RODADA 2" (corrigido em 28/11).** Eram tres
+coisas somadas, e nenhuma delas era a logica de rodada, que ja estava certa:
+
+- o `index.html` nascia com a pilula escrita `RODADA 2 - ESPELHO` e o chip 2
+  marcado como ativo. Entre entrar na partida e chegar o primeiro quadro do
+  servidor passam **3-4 s** (a primeira inferencia do torch), e era esse texto
+  que ficava na tela esse tempo todo — todo visitante via;
+- o padrao do `pintarRodada()` era `RODADAS[g.rodada] || RODADAS.espelho`.
+  A primeira rodada e o **Faroeste** (`ORDEM` no servidor);
+- `irParaPartida()` nao reiniciava a pilula, entao a segunda partida herdava a
+  rodada em que a anterior tinha parado.
+
+A chamada que acerta a pilula vai **antes** de `cartazEntradaPendente = true`:
+assim ela so mexe na pilula e nos chips, e o **cartaz** continua saindo com a
+rodada que o servidor mandar, nao com um palpite do cliente.
+
+A pilula tambem era preta sobre creme, e foi para letra clara sobre fundo
+escuro — a mesma decisao dos chips, logo abaixo.
+
 **Cor das rodadas e contorno dos retratos (28/11).**
 
 - Os chips de rodada eram texto **preto sobre amarelo** na rodada ativa. De

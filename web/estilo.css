@@ -106,8 +106,11 @@ body.selecionando #video { filter: saturate(0.5) brightness(0.42) contrast(1.1);
   padding: 0.7vmin 1.6vmin 0.4vmin; border: 3px solid #000;
   box-shadow: 4px 4px 0 var(--papel); transform: skew(-8deg);
 }
+/* Mesma decisao dos chips de rodada: letra clara sobre fundo escuro. Era
+   preto sobre creme - lia de perto, nao lia na TV do estande. O destaque fica
+   na sombra ciano, nao na cor da letra. */
 .pill {
-  margin-left: auto; font-size: 1.7vmin; background: var(--papel); color: var(--tinta);
+  margin-left: auto; font-size: 1.8vmin; background: #0d0b11; color: var(--papel);
   padding: 0.7vmin 1.3vmin 0.4vmin; border: 3px solid #000;
   box-shadow: 4px 4px 0 var(--cy); transform: skew(-8deg);
 }

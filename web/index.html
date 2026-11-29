@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cabo de Guerra Neural</title>
-<link rel="stylesheet" href="estilo.css?v=4">
+<link rel="stylesheet" href="estilo.css?v=5">
 </head>
 <body class="selecionando">
 
@@ -121,7 +121,11 @@
 
   <header class="faixa">
     <h1 class="logo mini bangers grito">CABO DE GUERRA NEURAL</h1>
-    <div id="pilula" class="pill bangers">RODADA 2 &middot; ESPELHO</div>
+    <!-- O padrao e a RODADA 1: entre entrar na partida e chegar o primeiro
+         quadro do servidor passam alguns segundos (a primeira inferencia do
+         torch leva 3-4 s), e o que estiver escrito aqui fica na tela esse
+         tempo todo. Escrito "RODADA 2", era o que todo visitante via. -->
+    <div id="pilula" class="pill bangers">RODADA 1 &middot; FAROESTE</div>
     <div class="diag">
       <span id="fps">--</span> FPS <span class="sep">&middot;</span>
       <span id="lat">--</span> ms <span class="sep">&middot;</span>
@@ -169,13 +173,13 @@
   </div>
 
   <footer class="rodadas">
-    <div class="chip">
+    <div class="chip ativo">
       <div class="chip-n">1</div>
       <div><div class="chip-t">FAROESTE</div><div class="chip-s">rea&ccedil;&atilde;o ao sinal</div></div>
     </div>
-    <div class="chip ativo">
+    <div class="chip">
       <div class="chip-n">2</div>
-      <div><div class="chip-t">ESPELHO</div><div class="chip-s">agora</div></div>
+      <div><div class="chip-t">ESPELHO</div><div class="chip-s">semelhan&ccedil;a da pose</div></div>
     </div>
     <div class="chip">
       <div class="chip-n">3</div>
@@ -332,7 +336,7 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/howler.min.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script type="module" src="fx/index.js?v=2"></script>
 </body>
 </html>
