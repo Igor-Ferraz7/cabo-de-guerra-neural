@@ -93,6 +93,23 @@ foi de 95,4% para **97,9%**; falso positivo nos quadros "nenhuma" **0%**
 "nenhuma"). Testes de divisões diferentes, então é indício, não prova. Continua
 1 pessoa. Relatório: `registros/treino/real-20261129-185837.md`.
 
+**29/11 à noite — segunda pessoa e o número "pessoa de fora".** A Emanuela
+gravou 2.133 quadros (todas as poses ≥ 300; "nenhuma" só 372). Total 9.467.
+Relatório: `registros/treino/real-20261129-193746.md`.
+
+| pessoa de fora | MLP | regra |
+|---|---|---|
+| Emanuela (treinou só comigo) | **96,2%** | 67,6% |
+| Gabriel (treinou só com ela) | **72,3%** | 38,0% |
+| **média** | **84,2%** | **52,8%** |
+
+O lado fraco é o do treino só com ela: chamou de "nenhuma" 69% do meu saque e
+56% da minha neutra. Ela tem 3,5× menos quadros e pouca variedade de "nenhuma";
+o saque é a pose que mais muda de pessoa para pessoa. A rede do jogo agora é
+treinada com os dois. Divisão 80/20: 97,3% (regra 45,7%); falso positivo nos
+"nenhuma": 1% (regra 7%). **Próximo que mais ajuda: uma terceira pessoa, com
+~600 quadros de "nenhuma".**
+
 ---
 
 ## Andamento (Igor, 28/11 à noite) — a rede está rodando aqui
