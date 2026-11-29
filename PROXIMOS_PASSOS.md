@@ -85,6 +85,14 @@ abertos (chama quase tudo de neutra; no polichinelo confunde com Y porque a
 abertura de pernas real não bate com os limiares). A rede aprendeu as poses
 como eu as faço. Isso é o argumento a favor da MLP, mas só fecha com mais gente.
 
+**29/11 à tarde — mais "nenhuma".** Gravei mais 1.541 quadros meus (1.382 de
+"nenhuma": meia altura, começando a levantar, de lado, andando) e retreinei:
+7.334 quadros. Divisão 80/20: **96,9%** (regra 37,8%); acerto em "nenhuma"
+foi de 95,4% para **97,9%**; falso positivo nos quadros "nenhuma" **0%**
+(regra 8%). O custo: o saque caiu de 98,5% para 96,0% (6 quadros viraram
+"nenhuma"). Testes de divisões diferentes, então é indício, não prova. Continua
+1 pessoa. Relatório: `registros/treino/real-20261129-185837.md`.
+
 ---
 
 ## Andamento (Igor, 28/11 à noite) — a rede está rodando aqui
