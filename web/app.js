@@ -30,6 +30,8 @@ const LUTADORES = [
   {id:'rumpel',    nome:'Rumpelstiltskin', curto:'Rumpel',    ori:'Pântano de Shrek',   estilo:'Contrato rasteiro',  cor:'#7ac943', fx:50, fy:38, stats:[2,4,3,5]},
   {id:'vini',      nome:'Vini Jr',         curto:'Vini',      ori:'Ponta esquerda',     estilo:'Pedalada',           cor:'#8a3ffc', fx:50, fy:33, stats:[3,5,4,4]},
   {id:'virginia',  nome:'Virgínia',        curto:'Virgínia',  ori:'Live das 20h',       estilo:'Dancinha de corte',  cor:'#ff2d8a', fx:50, fy:33, stats:[3,4,3,4]},
+  {id:'elon',      nome:'Elon Musk',       curto:'Elon',      ori:'Rumo a Marte',       estilo:'Foguete reutilizável', cor:'#a3542a', fx:50, fy:33, stats:[3,3,5,4]},
+  {id:'jacare',    nome:'Rela no Jacaré',  curto:'Jacaré',    ori:'Beira da lagoa',     estilo:'Passinho de rabo',   cor:'#556b2f', fx:58, fy:22, stats:[5,2,4,3]},
 ];
 const ROTULOS = ['Força', 'Velocidade', 'Alcance', 'Técnica'];
 const arte = (f) => `img/${f.id}.webp`;            // 1000px, so o painel grande

@@ -656,7 +656,7 @@ body.configurando #video { filter: saturate(0.9) contrast(1.05) !important; }
    distância, que é onde os jogadores ficam. */
 .roster {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(8, 1fr);     /* 16 lutadores: 2 fileiras de 8 */
   gap: 0.5vmin 0;
   width: min(96vw, 98vmin);
   margin: 0 auto;

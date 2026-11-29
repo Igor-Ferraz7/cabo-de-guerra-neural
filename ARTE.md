@@ -85,6 +85,15 @@ originais do protótipo "Punho de Nanquim".
 | rumpel | Rumpelstiltskin | Pântano de Shrek | Contrato rasteiro | `#7ac943` |
 | vini | Vini Jr | Ponta esquerda | Pedalada | `#8a3ffc` |
 | virginia | Virgínia | Live das 20h | Dancinha de corte | `#ff2d8a` |
+| elon | Elon Musk | Rumo a Marte | Foguete reutilizável | `#a3542a` |
+| jacare | Rela no Jacaré | Beira da lagoa | Passinho de rabo | `#556b2f` |
+
+**Elon e Rela no Jacaré entraram em 29/11** (Gabriel), gerados no Gemini com os
+retratos acima como referência de estilo. Vieram em fundo branco; o recorte foi
+por regiões quase brancas ligadas à borda ou grandes (o miolo da cauda do jacaré
+não encosta em quina nenhuma), mantendo olho e dente. Os PNG já recortados estão
+em `arte-original/lutadores/`, então o `preparar_lutadores.py` refaz igual. Com 16
+lutadores a galeria passou para **duas fileiras de 8**.
 
 **As 14 cores são espalhadas de propósito** pelo círculo cromático, porque elas
 pintam o painel da seleção, a faixa de vez e o cartaz de vitória. Duas cores
