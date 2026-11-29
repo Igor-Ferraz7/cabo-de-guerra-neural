@@ -835,6 +835,15 @@ body.configurando #video { filter: saturate(0.9) contrast(1.05) !important; }
 }
 .vn-a img { left: 2%; }
 .vn-b img { right: 2%; transform: scaleX(-1); }
+/* os dois nomes no meio, abaixo do VS, um de cada lado da diagonal. Cada nome
+   mora dentro do seu lado (que tem clip-path), entao nao pode atravessar o
+   corte: nessa altura (~80%) a diagonal passa em ~43% da largura, o nome do 1P
+   termina em 41% e o do 2P comeca em 45%. */
+.vn-a .vn-nome, .vn-b .vn-nome {
+  position: absolute; bottom: 18%; margin: 0; white-space: nowrap;
+}
+.vn-a .vn-nome { right: 59%; text-align: right; }
+.vn-b .vn-nome { left: 45%; }
 .vn-nome {
   position: relative; z-index: 2; margin-bottom: 3vmin;
   font-size: 5.5vmin; color: var(--papel, #fff8e7);
