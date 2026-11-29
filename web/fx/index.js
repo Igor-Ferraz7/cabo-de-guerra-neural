@@ -17,6 +17,18 @@ const lados = [null, null];
 let tiles = [];
 let vn = null;
 let pronto = false;
+let bordaoPendente = 0;
+
+/* Face a face com bordao: a trava do 2P abre o face a face e os dois lutadores
+   falam juntos, na hora. A cortina fecha quando o mais comprido termina.
+   Sem som ou sem arquivo, fica nos 2 s de sempre. */
+const FALA_INICIO = 250;     // ms: o mesmo atraso do bordao de uma trava comum
+const FALA_FIM = 450;        // ms de folga entre o fim da fala e a cortina
+function duracaoVinheta(ids, base) {
+  const maior = Math.max(0, ...ids.map((id) => SOM.duracaoBordao(id)));
+  if (!maior) return base;
+  return Math.max(base, Math.round(FALA_INICIO + maior + FALA_FIM));
+}
 
 function iniciar(raiz = document) {
   lados[0] = S.preparar(raiz.querySelector('#sel1'));
@@ -53,26 +65,39 @@ const MANEJO = {
     if (!ctx) return;
     limpar(ctx);
     tocar(`sel${d.p}`, S.trava(ctx, d));
+    /* o bordao entra logo depois do golpe da trava, para nao abafar o impacto */
+    clearTimeout(bordaoPendente);
+    bordaoPendente = setTimeout(() => SOM.bordao(d.id), 250);
   },
 
   'sel:destravou': (d) => {
+    clearTimeout(bordaoPendente);
+    SOM.pararBordao();
     const ctx = lados[d.p];
     if (!ctx) return;
     limpar(ctx);
     tocar(`sel${d.p}`, S.destrava(ctx, d));
   },
 
+  /* no face a face falam os dois juntos: o bordao da trava do 2P (que acabou
+     de ser agendado) da lugar aos dois bordoes ao mesmo tempo */
   'sel:prontos': (d) => {
+    clearTimeout(bordaoPendente);
     if (!vn) return;
     V.limparVinheta(vn);
     tocar('vinheta', V.vinheta(vn, {
       a: d.a, b: d.b, troca: (d.dur || 2000) / 1000,
     }));
+    bordaoPendente = setTimeout(() => SOM.bordoesJuntos([d.a.id, d.b.id]), FALA_INICIO);
   },
 
   /* a partida foi abortada no meio da vinheta (ESC, reinicio): sem isto a
      cortina preta ficaria parada na tela cobrindo o jogo */
-  'sel:cancelar-vinheta': () => { matar('vinheta'); V.limparVinheta(vn); },
+  'sel:cancelar-vinheta': () => {
+    clearTimeout(bordaoPendente);
+    SOM.pararBordao();
+    matar('vinheta'); V.limparVinheta(vn);
+  },
   'cartaz': () => SOM.tocar('cartaz', 0.55),
   'ponto': () => SOM.tocar('ponto', 0.6),
   'ko': () => SOM.tocar('ko', 0.8),
@@ -103,6 +128,7 @@ export const FX = {
   },
 
   parar(p) { matar(`sel${p}`); },
+  duracaoVinheta,
   som: SOM,
   iniciar,
 };

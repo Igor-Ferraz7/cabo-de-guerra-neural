@@ -43,6 +43,36 @@ let vivos = {};                 // id da voz em curso, por som (para o fade da c
 let musica = null;
 let temMusica = false;          // false se o arquivo nao existir no disco
 
+/* ---- bordoes dos lutadores (sons/bordoes/<id>.mp3, fora do git) ---- */
+const MAX_BORDAO_MS = 4000;
+const ABAIXA_MUSICA = 0.3;      // a musica cai para 30% enquanto alguem fala
+const bordoes = {};             // id do lutador -> Howl (false = arquivo nao existe)
+let falando = [];               // bordoes tocando agora: [{ h, voz, corte }]
+
+function howlBordao(id) {
+  if (!id || typeof Howl === 'undefined') return null;
+  let h = bordoes[id];
+  if (h === false) return null;                     // ja sabemos que nao existe
+  if (!h) {
+    h = bordoes[id] = new Howl({ src: [`sons/bordoes/${id}.mp3`], preload: true });
+    h.once('loaderror', () => { bordoes[id] = false; });
+  }
+  return h;
+}
+
+function calar(fala, fadeMs) {
+  const i = falando.indexOf(fala);
+  if (i < 0) return;
+  falando.splice(i, 1);
+  clearTimeout(fala.corte);
+  const { h, voz } = fala;
+  if (fadeMs > 0 && h.playing(voz)) {
+    h.fade(h.volume(voz), 0, fadeMs, voz);
+    setTimeout(() => h.stop(voz), fadeMs + 20);
+  } else h.stop(voz);
+  if (!falando.length) SOM.musicaVoltar();         // ninguem falando: musica volta
+}
+
 export const SOM = {
   mudo: false,
   volEfeitos: 0.6,
@@ -165,6 +195,64 @@ export const SOM = {
     this.gravar();
   },
 
+  /* ------------------------------------------------------------- bordoes */
+
+  /* Bordao do lutador ao travar: sons/bordoes/<id>.mp3, no maximo 4 s.
+     Os arquivos ja saem cortados em 4 s, mas o limite fica aqui tambem para
+     um audio novo e comprido nao travar a selecao. Sem o arquivo, nao toca
+     nada e o jogo segue igual. Um bordao novo cala o que estiver tocando. */
+  bordao(id) { this.bordoesJuntos([id]); },
+
+  /* face a face: os dois lutadores falam AO MESMO TEMPO. Segue o volume dos
+     efeitos, e a musica abaixa enquanto eles falam para a voz aparecer. */
+  bordoesJuntos(ids) {
+    this.pararBordao(0);
+    if (this.mudo || !this.carregado) return;
+    ids.forEach((id) => {
+      const h = howlBordao(id);
+      if (!h) return;
+      const voz = h.play();
+      h.volume(this.nivel(0.9), voz);
+      const fala = { h, voz, corte: 0 };
+      // o corte dos 4 s cala so ESTA voz
+      fala.corte = setTimeout(() => calar(fala, 300), MAX_BORDAO_MS - 300);
+      h.once('end', () => calar(fala, 0), voz);
+      falando.push(fala);
+    });
+    if (falando.length) this.musicaAbaixar();
+  },
+
+  /* carrega todos de uma vez, para a duracao ja ser conhecida no face a face */
+  prepararBordoes(ids) {
+    if (this.carregado) ids.forEach(howlBordao);
+  },
+
+  /* quanto tempo (ms) o bordao vai ocupar: 0 se nao vai tocar. Olha o contexto
+     WebAudio, nao destravado(): a musica (HTML5) pode tocar sem ele, e o
+     bordao (WebAudio) nao. */
+  duracaoBordao(id) {
+    if (this.mudo || !window.Howler || !Howler.ctx || Howler.ctx.state !== 'running') return 0;
+    const h = howlBordao(id);
+    if (!h) return 0;
+    if (h.state() !== 'loaded') return MAX_BORDAO_MS;  // ainda carregando: reserva o maximo
+    return Math.min(h.duration() * 1000, MAX_BORDAO_MS);
+  },
+
+  /* cala todos os bordoes (nova trava, destravar, voltar para a selecao) */
+  pararBordao(fadeMs = 300) {
+    falando.slice().forEach((fala) => calar(fala, fadeMs));
+  },
+
+  /* so mexe na musica se ela estiver tocando: sem o arquivo (fora do git) o
+     Howl fica carregando, e um fade pedido ai ficaria na fila do Howler */
+  musicaAbaixar() {
+    if (this.musicaTocando() && !this.mudo) musica.fade(musica.volume(), this.volMusica * ABAIXA_MUSICA, 150);
+  },
+
+  musicaVoltar() {
+    if (this.musicaTocando() && !this.mudo) musica.fade(musica.volume(), this.volMusica, 400);
+  },
+
   /* ------------------------------------------------------------- mudo */
 
   alternarMudo() {
@@ -174,6 +262,7 @@ export const SOM = {
       if (this.mudo) musica.pause(); else this.musicaLigar();
     }
     if (this.mudo) ARQUIVOS.forEach((id) => { if (bancos[id]) bancos[id].stop(); });
+    if (this.mudo) this.pararBordao(0);
     this.gravar();
     return this.mudo;
   },

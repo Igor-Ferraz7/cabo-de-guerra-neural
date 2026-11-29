@@ -33,3 +33,8 @@ arte-original/
 # terceiro. O jogo le o arquivo se ele existir e segue sem musica se nao
 # existir - ver web/fx/som.js. Quem for montar o estande copia o arquivo a mao.
 web/musica/
+
+# Bordões dos lutadores: trechos de vídeos de terceiros (TV, YouTube). Ficam só
+# na máquina da feira, fora do repositório público. Sem eles o jogo funciona
+# igual, só não fala.
+web/sons/bordoes/

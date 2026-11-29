@@ -93,6 +93,7 @@ let ws = null, emVoo = false;
 let dados = null, recebidoEm = 0, aviso = 'Ligando a câmera...';
 let tela = 'selecao';           // 'selecao' | 'prontos' | 'partida'
 let prontosEm = 0, tAnterior = 0;
+let durProntos = T_PRONTOS;     // cresce quando os dois bordoes tocam no face a face
 
 const P = [
   { cur: 0, travado: false, conf: 0, ultimoMov: 0, paradoEm: 0, revelado: false },
@@ -708,16 +709,26 @@ function travar(p) {
   if (P[p].travado) return;
   P[p].travado = true; P[p].conf = 0;
   pintarLado(p, false); pintarRoster();
-  if (window.FX) window.FX.emit('sel:travou', { p, i: P[p].cur, cor: LUTADORES[P[p].cur].cor });
+  // os bordoes carregam na primeira trava: no face a face a duracao ja e conhecida
+  if (window.FX && window.FX.som && window.FX.som.prepararBordoes) {
+    window.FX.som.prepararBordoes(LUTADORES.map(f => f.id));
+  }
+  if (window.FX) window.FX.emit('sel:travou', { p, i: P[p].cur, id: LUTADORES[P[p].cur].id, cor: LUTADORES[P[p].cur].cor });
   if (P[0].travado && P[1].travado) {
     tela = 'prontos'; prontosEm = performance.now();
+    durProntos = T_PRONTOS;
     if (window.FX) {
       const ficha = (i) => {
         const f = LUTADORES[P[i].cur];
-        return { nome: f.nome, curto: f.curto, cor: f.cor, arte: arte(f), fx: f.fx, fy: f.fy };
+        return { id: f.id, nome: f.nome, curto: f.curto, cor: f.cor, arte: arte(f), fx: f.fx, fy: f.fy };
       };
-      // a vinheta ocupa os T_PRONTOS que ja existem: nao acrescenta tempo a visita
-      window.FX.emit('sel:prontos', { a: ficha(0), b: ficha(1), dur: T_PRONTOS });
+      /* sem bordao, a vinheta ocupa so os T_PRONTOS que ja existiam; com os
+         dois bordoes tocando juntos, o face a face segura ate o mais comprido
+         terminar (no maximo ~4,7 s) */
+      if (window.FX.duracaoVinheta) {
+        durProntos = window.FX.duracaoVinheta([LUTADORES[P[0].cur].id, LUTADORES[P[1].cur].id], T_PRONTOS);
+      }
+      window.FX.emit('sel:prontos', { a: ficha(0), b: ficha(1), dur: durProntos });
     }
   }
 }
@@ -783,7 +794,7 @@ function atualizarSelecao(dt, agora) {
     }
   }
 
-  if (tela === 'prontos' && agora - prontosEm > T_PRONTOS) irParaPartida();
+  if (tela === 'prontos' && agora - prontosEm > durProntos) irParaPartida();
 }
 
 // ------------------------------------------------------------- trocar de tela
