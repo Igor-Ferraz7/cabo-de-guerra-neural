@@ -34,7 +34,8 @@ arte-original/
 # existir - ver web/fx/som.js. Quem for montar o estande copia o arquivo a mao.
 web/musica/
 
-# Bordões dos lutadores: trechos de vídeos de terceiros (TV, YouTube). Ficam só
-# na máquina da feira, fora do repositório público. Sem eles o jogo funciona
-# igual, só não fala.
-web/sons/bordoes/
+# Bordões dos lutadores: os .mp3 que o jogo usa (cortados em 4 s) ficam
+# versionados, por decisão da dupla, para o jogo falar em qualquer máquina sem
+# copiar pasta. São trechos de vídeos de terceiros - ver LICENCAS.md. Os
+# downloads brutos de onde eles saíram (vídeo inteiro, formatos variados) não.
+web/sons/bordoes/originais/

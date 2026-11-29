@@ -87,6 +87,22 @@ Se o professor pedir que o jogo rode igual em qualquer máquina sem nada a
 copiar à mão, a saída é trocar por uma faixa livre (CC0 ou CC-BY) e só então
 versioná-la aqui.
 
+## Bordões dos lutadores — ESTÃO no repositório
+
+`web/sons/bordoes/*.mp3` são trechos de até 4 s de vídeos de terceiros (TV,
+entrevistas, filmes, memes do YouTube), um por lutador, tocados ao confirmar a
+escolha e no face a face.
+
+> **Ao contrário da música, estes estão versionados, por decisão da dupla em
+> 29/11:** sem eles o jogo funciona, mas os lutadores não falam, e copiar a
+> pasta à mão para cada máquina era um passo fácil de esquecer na feira.
+>
+> São trechos curtos usados numa paródia em trabalho acadêmico, mas continuam
+> sendo obra de terceiros num repositório público. Se algum titular pedir, ou
+> se o repositório continuar público depois da feira, o caminho é o mesmo da
+> música: voltar `web/sons/bordoes/` para o `.gitignore` e apagar do
+> histórico. Os downloads brutos (`originais/`) nunca entram.
+
 ## Template do banner
 
 `banner/Banner_Workshop_IA_template.pdf` é o template oficial fornecido pelo
