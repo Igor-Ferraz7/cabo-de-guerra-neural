@@ -183,6 +183,27 @@ ensinando uma pose errada:
 py -3.12 jogo\figuras_tutorial.py
 ```
 
+## Pular rodada (para conferir animação)
+
+Ferramenta de **teste**: serve para ver as animações sem ter de jogar a partida
+inteira com duas pessoas. As teclas valem em qualquer tela — da seleção, já
+entram na partida. Os mesmos botões estão na configuração (`C`), aba **JOGO**.
+
+| Tecla | O que faz |
+|---|---|
+| `1` `2` `3` | vai direto para o Faroeste, o Espelho ou o Polichinelo |
+| `N` | próxima rodada |
+| `0` | força o **K.O.** |
+
+**Por que `0` existe, se `N` na última rodada já encerra.** Encerra, mas sem
+ninguém ter pontuado a corda está em zero, e aí o fim é **EMPATE**, não K.O.
+O `0` leva a corda até a ponta de um lado — que é o estado que o K.O.
+representa — e encerra. Pela tecla ganha quem estiver na frente; pelos botões
+do painel você escolhe o lado.
+
+Cada rodada abre com o tutorial dela. Para ir direto à rodada, `I` desliga o
+tutorial e pula o que estiver na tela.
+
 ## Som e animação
 
 A camada de efeitos (`web/fx/`) entrou em 27/11. Ela é **opcional**: o jogo

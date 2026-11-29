@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cabo de Guerra Neural</title>
-<link rel="stylesheet" href="estilo.css?v=5">
+<link rel="stylesheet" href="estilo.css?v=6">
 </head>
 <body class="selecionando">
 
@@ -303,6 +303,26 @@
         <b>Desligue antes da feira.</b>
       </p>
 
+      <h3 class="bangers" style="margin-top:2.2vmin">PULAR RODADA</h3>
+      <div id="cfg-pular">
+        <button class="aj-b" data-rodada="faroeste"><b>1</b> FAROESTE</button>
+        <button class="aj-b" data-rodada="espelho"><b>2</b> ESPELHO</button>
+        <button class="aj-b" data-rodada="polichinelo"><b>3</b> POLICHINELO</button>
+        <button class="aj-b" data-rodada="proxima"><b>N</b> PR&Oacute;XIMA</button>
+        <button class="aj-b" data-rodada="ko" data-venc="0"><b>0</b> K.O. 1P</button>
+        <button class="aj-b" data-rodada="ko" data-venc="1"><b>0</b> K.O. 2P</button>
+      </div>
+      <p class="cfg-pe">
+        Para conferir anima&ccedil;&atilde;o sem ter de jogar a partida inteira com duas
+        pessoas. As mesmas teclas funcionam fora deste painel.
+      </p>
+      <p class="cfg-pe">
+        <b>N</b> na &uacute;ltima rodada encerra a partida, mas como ningu&eacute;m pontuou a
+        corda est&aacute; em zero e o fim &eacute; <b>EMPATE</b>. Para ver a anima&ccedil;&atilde;o de
+        <b>K.O.</b> use os bot&otilde;es de K.O.: eles levam a corda at&eacute; a ponta de um
+        lado e encerram. Pela tecla <b>0</b>, ganha quem estiver na frente.
+      </p>
+
       <h3 class="bangers" style="margin-top:2.2vmin">REGISTRO DO TESTE</h3>
       <div class="aj">
         <span class="aj-rot">Nome do teste</span>
@@ -328,7 +348,7 @@
   </div>
 </section>
 
-<div id="teclas">ESPA&Ccedil;O recome&ccedil;a &middot; ESC sele&ccedil;&atilde;o &middot; E ensaio sozinho &middot; P pausa &middot; C c&acirc;mera &middot; T tela cheia</div>
+<div id="teclas">ESPA&Ccedil;O recome&ccedil;a &middot; ESC sele&ccedil;&atilde;o &middot; 1 2 3 pulam de rodada &middot; N pr&oacute;xima &middot; 0 K.O. &middot; E ensaio sozinho &middot; P pausa &middot; M som &middot; C configura&ccedil;&atilde;o &middot; T tela cheia</div>
 
 <!-- GSAP e Howler sao LOCAIS (web/vendor/): a feira pode nao ter internet.
      Scripts classicos rodam antes dos modulos, entao `gsap` e `Howl` ja
@@ -336,7 +356,7 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/howler.min.js"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 <script type="module" src="fx/index.js?v=2"></script>
 </body>
 </html>

@@ -976,3 +976,11 @@ body.selecionando::after {
 /* No retrato do cartaz NAO entra contorno: ele e `object-fit: cover` dentro de
    uma caixa de 15vmin, e a sombra apareceria cortada na borda da caixa - pior
    que sem sombra nenhuma. O mesmo vale para os icones da grade. */
+
+/* botoes de pular rodada (aba JOGO) - ferramenta de teste */
+#cfg-pular { display: flex; gap: 0.6vmin; flex-wrap: wrap; }
+#cfg-pular .aj-b { display: flex; align-items: center; gap: 0.6vmin; }
+#cfg-pular .aj-b b {
+  font-family: 'Bangers', Impact, sans-serif; font-weight: 400; font-size: 1.7vmin;
+  color: var(--cy); border: 2px solid currentColor; padding: 0 0.4vmin;
+}

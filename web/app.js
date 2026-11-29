@@ -230,6 +230,18 @@ function abrirAba(nome) {
   if (nome === 'audio') { pintarSom(); relogioSom = setInterval(pintarSom, 600); }
 }
 
+/* botoes de pular rodada, na aba JOGO - as mesmas acoes das teclas 1/2/3/N,
+   para quem opera o estande com o mouse */
+$('#cfg-pular').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rodada]');
+  if (!b) return;
+  if (tela !== 'partida') irParaPartida();
+  if (b.dataset.rodada === 'proxima') enviarAcao('pular');
+  else if (b.dataset.rodada === 'ko') enviarAcao('ko', { venc: +b.dataset.venc });
+  else enviarAcao('rodada', { nome: b.dataset.rodada });
+  abrirConfig(false);          // senao o painel tapa justamente a animacao
+});
+
 $('#cfg-abas').addEventListener('click', (e) => {
   const b = e.target.closest('.cfg-aba-b');
   if (b) abrirAba(b.dataset.aba);
@@ -343,8 +355,8 @@ function conectar() {
   ws.onclose = () => { emVoo = false; aviso = 'Servidor desligado. Rode o servidor.py de novo.'; setTimeout(conectar, 1500); };
   ws.onerror = () => ws.close();
 }
-function enviarAcao(acao) {
-  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ acao }));
+function enviarAcao(acao, extra) {
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ acao, ...extra }));
 }
 
 // ------------------------------------------------------------- modos de ensaio
@@ -1037,6 +1049,24 @@ document.addEventListener('keydown', (e) => {
   if (k === 'p') { alternarPausa(); return; }
   if (k === 'l') { alternarRegistro(); return; }
   if (k === 'i') { alternarTutorial(); return; }
+
+  /* Pular rodada: ferramenta de TESTE, para conferir animacao sem ter de
+     jogar a partida inteira com duas pessoas.
+       1 2 3  vao direto para a rodada
+       N      proxima rodada; na ultima, encerra - mas sem ninguem ter
+              pontuado a corda esta em 0 e o fim e EMPATE
+       0      forca o K.O.: leva a corda ate a ponta e encerra. E a unica
+              forma de ver a animacao de K.O. sem jogar de verdade.
+     Da selecao, qualquer uma delas ja entra na partida. Dentro de um <input>
+     nada disto dispara: ha um `return` la em cima. */
+  if (k === 'n' || k === '0' || k === '1' || k === '2' || k === '3') {
+    if (tela !== 'partida') irParaPartida();
+    if (k === 'n') enviarAcao('pular');
+    else if (k === '0') enviarAcao('ko', {});
+    else enviarAcao('rodada', { nome: ORDEM_RODADAS[+k - 1] });
+    return;
+  }
+
   if (!elConfig.classList.contains('escondido')) {
     if (e.key === 'Escape') abrirConfig(false);
     return;                      // com a configuracao aberta, nada mais responde
@@ -1225,6 +1255,8 @@ const RODADAS = {
   espelho:     { n: 2, nome: 'ESPELHO' },
   polichinelo: { n: 3, nome: 'POLICHINELO' },
 };
+// a mesma ORDEM do servidor (Jogo.ORDEM), para as teclas 1/2/3 de teste
+const ORDEM_RODADAS = ['faroeste', 'espelho', 'polichinelo'];
 const elSinal = $('#sinal');
 let sinalMostrado = false;
 
@@ -1290,7 +1322,14 @@ function mostrarSinal(sim) {
 
 function pintarRodada(g) {
   const r = RODADAS[g.rodada] || RODADAS.faroeste;
-  if (cartazEntradaPendente && g.rodada) {
+  /* `g.rodada` sozinho nao servia: o servidor sempre tem uma rodada guardada,
+     inclusive parado em `espera` com a rodada da partida anterior. O primeiro
+     quadro que chegava depois de entrar na partida ainda era o estado VELHO -
+     o "comecar" nem tinha sido processado -, e o cartaz anunciava a rodada
+     errada. Esperar sair de `espera` e o que garante que a rodada ja e desta
+     partida. */
+  const rodando = g.rodada && g.estado !== 'espera' && g.estado !== 'fim';
+  if (cartazEntradaPendente && rodando) {
     cartazEntradaPendente = false;
     cartaz({ texto: `RODADA ${r.n}`, sub: r.nome, cor: '#ffe14d', cheio: true, dur: 1800 });
   }

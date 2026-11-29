@@ -168,7 +168,11 @@ class Jogo:
         self.janela = []        # notas dos ultimos quadros, para suavizar
         self.msg_result = ""
         self.ultimo_ponto = None   # {"vencedor": 0|1, "pts": n} da ultima pontuacao
-        self.rodada = "espelho"    # faroeste / espelho / polichinelo
+        # A PRIMEIRA da ORDEM, nao "espelho". Entre o navegador mandar
+        # "comecar" e esta linha rodar, ele ja recebeu um quadro com o
+        # estado anterior - e era esse quadro que fazia o cartaz de
+        # entrada anunciar "RODADA 2 - ESPELHO" no inicio de toda partida.
+        self.rodada = self.ORDEM[0]   # faroeste / espelho / polichinelo
         self.turno = 1             # turno dentro da rodada
         self.pontos_rodada = [0, 0]
         self.melhor_rodada = [0.0, 0.0]   # desempate da rodada
@@ -589,6 +593,35 @@ def criar_app(args):
                             jogo.t0 = time.time()
                     elif acao == "reiniciar":
                         jogo.reset()
+                    elif acao == "pular":
+                        # Ferramenta de teste: pula para a proxima rodada sem
+                        # jogar a atual. Usa a mesma `proxima_rodada()` do jogo,
+                        # entao pular a ultima encerra a partida - mas, sem
+                        # ninguem ter pontuado, a corda fica em 0 e o fim e
+                        # EMPATE, nao K.O. Para ver o K.O. existe a acao "ko".
+                        if jogo.estado in ("espera", "fim"):
+                            jogo.reset()
+                            jogo.iniciar_rodada(Jogo.ORDEM[0])
+                        else:
+                            jogo.proxima_rodada()
+                    elif acao == "rodada":
+                        # Ferramenta de teste: vai direto para a rodada pedida.
+                        nome = cmd.get("nome")
+                        if nome in Jogo.ORDEM:
+                            if jogo.estado in ("espera", "fim"):
+                                jogo.reset()
+                            jogo.iniciar_rodada(nome)
+                    elif acao == "ko":
+                        # Ferramenta de teste: encerra a partida COM vencedor.
+                        # "pular" ate o fim nao serve para isto - sem ninguem
+                        # ter pontuado a corda fica em 0, e `encerrar()` chama
+                        # empate. Aqui a corda e levada ate a ponta de um lado,
+                        # que e exatamente o estado que o K.O. representa.
+                        lado = cmd.get("venc")
+                        if lado not in (0, 1):
+                            lado = 1 if jogo.corda > 0 else 0
+                        jogo.corda = jogo.LIMITE if lado == 1 else -jogo.LIMITE
+                        jogo.encerrar()
                     elif acao == "solo":
                         solo = bool(cmd.get("ligado"))
                         print(f"[ensaio] {'ligado' if solo else 'desligado'}", flush=True)

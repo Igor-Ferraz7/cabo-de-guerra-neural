@@ -288,24 +288,57 @@ Medido depois da mudança: **todas as partidas terminam**, mediana de 2 turnos e
   nome do teste no painel disparava tela cheia no `t`, ensaio no `e` e
   registro no `l`.
 
-**A partida abria anunciando "RODADA 2" (corrigido em 28/11).** Eram tres
-coisas somadas, e nenhuma delas era a logica de rodada, que ja estava certa:
+**A partida abria anunciando "RODADA 2" (corrigido em 28/11).** A causa de
+verdade estava no **servidor**: `reset()` deixava `self.rodada = "espelho"`.
+Entre o navegador mandar `comecar` e o servidor processar, o navegador ja tinha
+recebido um quadro com o estado velho — e era desse quadro que o cartaz de
+entrada saia. Agora `reset()` usa `self.ORDEM[0]`.
+
+Tres coisas no cliente somavam ao mesmo erro, e foram junto:
 
 - o `index.html` nascia com a pilula escrita `RODADA 2 - ESPELHO` e o chip 2
   marcado como ativo. Entre entrar na partida e chegar o primeiro quadro do
   servidor passam **3-4 s** (a primeira inferencia do torch), e era esse texto
-  que ficava na tela esse tempo todo — todo visitante via;
-- o padrao do `pintarRodada()` era `RODADAS[g.rodada] || RODADAS.espelho`.
-  A primeira rodada e o **Faroeste** (`ORDEM` no servidor);
-- `irParaPartida()` nao reiniciava a pilula, entao a segunda partida herdava a
-  rodada em que a anterior tinha parado.
-
-A chamada que acerta a pilula vai **antes** de `cartazEntradaPendente = true`:
-assim ela so mexe na pilula e nos chips, e o **cartaz** continua saindo com a
-rodada que o servidor mandar, nao com um palpite do cliente.
+  que ficava na tela esse tempo todo;
+- o padrao do `pintarRodada()` era `RODADAS[g.rodada] || RODADAS.espelho`;
+- o cartaz disparava com `g.rodada` sozinho, que **sempre** tem valor. Agora
+  espera o estado sair de `espera`, que e o que garante que a rodada ja e
+  desta partida.
 
 A pilula tambem era preta sobre creme, e foi para letra clara sobre fundo
 escuro — a mesma decisao dos chips, logo abaixo.
+
+**Pular rodada (ferramenta de teste, 28/11).** Para conferir animacao sem ter
+de jogar a partida inteira com duas pessoas. Teclas, ou botoes na aba JOGO:
+
+| | |
+|---|---|
+| `1` `2` `3` | vao direto para a rodada (acao `rodada`) |
+| `N` | proxima rodada (acao `pular`) |
+| `0` | forca o K.O. (acao `ko`) |
+
+- Da selecao, qualquer uma delas ja entra na partida.
+- `pular` usa a **mesma** `proxima_rodada()` do jogo, entao a ultima encerra a
+  partida. Mas, **sem ninguem ter pontuado, a corda fica em 0 e `encerrar()`
+  chama EMPATE, nao K.O.** Foi por isso que a acao `ko` teve de existir: ela
+  leva a corda ate a ponta de um lado, que e o estado que o K.O. representa.
+  Pela tecla `0` ganha quem estiver na frente; pelos botoes se escolhe o lado.
+- As teclas nao disparam dentro de um `<input>` (ver o conserto do teclado,
+  acima).
+
+**Medido** (`Jogo` direto e pelo WebSocket, com quadro preto): parado em
+`espera` ja reporta `faroeste`; `1/2/3` levam a rodada pedida; `N` faz
+faroeste → espelho → polichinelo → `fim`; `ko` com lado 0 e 1 da corda −4 e
++4 e vencedor 0 e 1.
+
+**O modelo do Cardoso NAO carrega nesta maquina (achado em 28/11).**
+`jogo/mlp_poses.joblib` existe (56 KB, treinado em 28/11), mas nem `joblib`
+nem `scikit-learn` estao instalados aqui: ao subir o servidor sai
+`[aviso] MLP nao carregou (No module named 'joblib')` e o jogo cai na **regra
+geometrica**. Nao quebra nada — e esse e o problema, porque passa despercebido
+e **o banner afirma que ha uma rede treinada pela equipe**. Os dois pacotes
+foram para o `requirements.txt`. Na montagem de segunda, conferir que o aviso
+**nao** aparece.
 
 **Cor das rodadas e contorno dos retratos (28/11).**
 
