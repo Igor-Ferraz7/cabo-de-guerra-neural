@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cabo de Guerra Neural</title>
-<link rel="stylesheet" href="estilo.css?v=8">
+<link rel="stylesheet" href="estilo.css?v=11">
 </head>
 <body class="selecionando">
 
@@ -198,6 +198,26 @@
 
 </section>
 
+<!-- ============================================ relatorio de fim de partida
+     Entra DEPOIS dos cartazes de K.O., que levam ~4 s. Mostra as tres rodadas
+     e o que cada jogador fez em cada uma - o jogo inteiro passa rapido demais
+     para alguem acompanhar o placar enquanto joga. -->
+<section id="relatorio" class="escondido">
+  <div class="rel-caixa">
+    <header class="rel-topo">
+      <h2 class="bangers grito">COMO FOI A PARTIDA</h2>
+      <div id="rel-venc" class="bangers"></div>
+    </header>
+    <div id="rel-placar"></div>
+    <div id="rel-rodadas"></div>
+    <footer class="rel-pe">
+      <span id="rel-corda"></span>
+      <span class="rel-teclas"><b>ESPA&Ccedil;O</b> joga de novo &middot;
+        <b>ESC</b> troca de lutador</span>
+    </footer>
+  </div>
+</section>
+
 <!-- ================================================= configuracao
      Tres abas, porque a lista virou longa demais para uma rolagem: o que se
      ajusta no estande (camera) e o que se ajusta uma vez (som) nao se
@@ -389,7 +409,7 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/howler.min.js"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=13"></script>
 <script type="module" src="fx/index.js?v=4"></script>
 </body>
 </html>

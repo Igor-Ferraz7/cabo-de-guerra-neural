@@ -215,6 +215,23 @@ funciona inteiro sem ela, porque o `app.js` só avisa o que aconteceu
 | `M` | liga e desliga o som (música **e** efeitos) |
 | `C` | abre a configuração, onde fica a aba **ÁUDIO** |
 
+## Enquadramento: os PÉS têm de aparecer
+
+Medido na gravação de 30/11: em **48,7% dos quadros os dois tornozelos estavam
+fora da imagem**, grudados na borda de baixo. Quando isso acontece o YOLO não
+vê as pernas, chuta, e o chute é simétrico — é daí que vem o esqueleto
+"levantando as duas pernas juntas num ângulo esquisito".
+
+Na montagem, antes de qualquer outra coisa: abra a configuração (`C`), olhe a
+câmera e **recue até os pés dos dois jogadores entrarem no quadro**. É o ajuste
+de maior retorno do estande, e não custa nada.
+
+> O que o modelo **não** faz, por mais bem enquadrado que esteja: braço
+> cruzado. Na gravação inteira ele não cruzou os braços uma única vez — ele
+> atribui cada pulso ao lado mais provável, e aí o esquerdo vira o direito.
+> Nenhuma das cinco poses que o jogo pede cruza os braços; o problema só
+> aparece se um jogador inventar uma pose cruzada no Espelho.
+
 ## Modo TV — ligue no estande
 
 Aperte **`V`** (ou o botão no topo da aba **JOGO** da configuração). O texto do

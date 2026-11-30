@@ -415,6 +415,80 @@ de ser **4500** — ao custo de 1,5 s a mais por visitante, num orcamento de
 
 `lactea` e `vini` nao tem bordao (404 tratado: ficam mudos).
 
+**O que o YOLO NAO consegue, medido na gravacao de 30/11 (teste0).**
+
+A Igor jogou 150 s sozinho, gravou com a tecla `L` e relatou dois problemas:
+pernas dobradas a 90 graus que o esqueleto nao acompanha, e bracos cruzados
+que ele nao cruza, trocando esquerdo com direito. Os 1.353 quadros do
+`registros/simulado/2026-11-30_1218_teste0.jsonl` dizem o seguinte.
+
+**1. Metade do tempo os pes estavam FORA do quadro.** Os dois tornozelos
+aparecem grudados na borda de baixo (`y >= 0,995`) em **48,7% dos quadros**,
+com confianca media de 0,56 e 0,60 - o YOLO nao os ve, poe no chao e segue.
+Dai o "levanta levemente as duas pernas juntas num angulo meio nada a ver":
+sem os pes, o modelo cai no palpite, e o palpite e simetrico.
+**Isso e enquadramento, nao codigo.** Afastar a camera ou recuar os jogadores
+ate os pes entrarem resolve a maior parte sozinho.
+
+**2. O modelo tem vies forte para perna esticada.** Angulo do joelho, so com
+quadril, joelho e tornozelo acima de 0,40 (2.325 medidas): **mediana 173
+graus**, p10 117, **minimo 84**. Abaixo de 120 graus, 266 medidas (11%);
+abaixo de 90 graus, **22 de 2.325**. Ou seja: o joelho dobrado de verdade
+quase nunca sai dos numeros, mesmo com os pontos "confiaveis" - a confianca
+do joelho e alta (0,83 e 0,85) **enquanto o modelo esta errado**, entao
+apertar `CONF_MIN` nao ajuda em nada aqui.
+
+**3. Bracos cruzados: o modelo nunca cruzou. Nem uma vez.** Em 1.252 quadros
+com ombros e pulsos acima de 0,40, os dois pulsos atravessaram o meio do
+tronco em **0,0%** deles, e pulso em lado invertido em relacao ao ombro, em
+**0,0%**. O lado dos pulsos so trocou entre quadros seguidos 5 vezes em 1.300
+pares (0,4%) - ou seja nem tremor ha. **Nao e bug de desenho:** o `app.js`
+desenha pelos indices do COCO, o quadro mandado ao servidor ja vai espelhado
+(`ctxCap.scale(-1, 1)`, o mesmo que a tela mostra), e o filtro de confianca e
+o mesmo dos dois lados. O que acontece e o modelo **se recusar a cruzar**:
+quando os pulsos atravessam, ele atribui cada um ao lado mais provavel pela
+posicao, e ai o que era o pulso esquerdo vira o direito. E o modo de falha
+mais conhecido de estimador de pose 2D de um estagio so, e o `n` (nano) e o
+mais fraco da familia.
+
+**O que daria para fazer, em ordem de retorno:**
+
+1. **Enquadrar o corpo inteiro** (de graca, e o maior ganho medido).
+2. **Trocar para `yolo11s-pose.pt`** - mesma API, so `--model`. Custa FPS e
+   precisa ser baixado ANTES (a feira pode nao ter internet).
+   **Nao da para prever o ganho aqui:** o jogo nao grava imagem nenhuma, de
+   proposito, entao nao ha como reexecutar a gravacao com outro modelo. So
+   medindo ao vivo, com os dois modelos, no mesmo enquadramento.
+3. **Aceitar.** As cinco poses que o jogo PEDE - neutra, Y, T, saque, bracos
+   abertos - nao cruzam braco nem dobram joelho. O problema so aparece no
+   Espelho, quando o jogador inventa uma pose cruzada por conta propria.
+
+**Relatorio de fim de partida (30/11, noite).** A partida passa em ~90 s e o
+placar de cada rodada morria quando a seguinte comecava: no fim so sobrava
+quem ganhou. Agora, depois dos cartazes de K.O., entra uma tela com as tres
+rodadas e o que cada jogador fez em cada uma.
+
+- O servidor guarda `self.historico`, uma entrada por rodada FECHADA, com o
+  detalhe da propria rodada (reacao, pontos ou polichinelos) e a corda
+  **depois** do puxao - e o mesmo dicionario que ja alimentava a tela de fim
+  de rodada, entao nenhuma conta nova foi inventada.
+- A interface so formata. Nenhuma regra de jogo do lado do navegador.
+- **Entra 4,2 s depois do `fim`**, que e 1,05 s + 3 s dos dois cartazes de
+  K.O. mais folga: aparecer junto cobriria o K.O., que e o momento da
+  partida. No empate ha um cartaz so, e a espera cai para 2,8 s.
+- Some sozinho ao sair de `fim` (recomecou, ou voltou para a selecao), e o
+  temporizador e cancelado se isso acontecer antes de ele disparar.
+- **Medido:** partida inteira de bots (`bot.py`, semente 7) enche as tres
+  entradas na ordem, cada uma com o seu detalhe e a corda do momento; na tela,
+  escondido a 3,5 s e visivel a 4,7 s; sai ao recomecar; com historico vazio
+  (K.O. forcado pelo botao de teste) mostra "Nenhuma rodada foi ate o fim";
+  e o temporizador cancelado nao dispara depois.
+- **O que NAO foi exercitado de ponta a ponta:** o caminho servidor -> tela,
+  porque o `requestAnimationFrame` nao roda no navegador de teste e o jogo so
+  pede quadro novo dentro desse laco - sem ele o navegador nao manda imagem e
+  o servidor nao responde. O historico foi conferido em Python, a tela foi
+  conferida no navegador, mas as duas metades nao se encontraram.
+
 **Playlist de tres faixas e modo TV (30/11, tarde).**
 
 **A musica virou playlist:** `tema.mp4` (Cool Jam) -> `cool_jam_2.mp4` ->

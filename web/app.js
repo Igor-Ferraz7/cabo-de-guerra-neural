@@ -1615,6 +1615,108 @@ function textoFaroeste(g) {
        + (r.janela ? ` (± ${r.janela} ms)` : '');
 }
 
+/* ------------------------------------------------- relatorio de fim de partida
+ *
+ * A partida inteira passa em ~90 s e o placar de cada rodada some quando a
+ * seguinte comeca: quem jogou sai sem saber o que aconteceu, a nao ser quem
+ * ganhou. Esta tela mostra as tres rodadas e o que cada um fez em cada uma.
+ *
+ * O historico vem PRONTO do servidor (`g.historico`), uma entrada por rodada
+ * fechada, cada uma com o detalhe da sua rodada - reacao, pontos ou
+ * polichinelos. A interface so formata; nenhuma conta de jogo acontece aqui.
+ *
+ * Entra DEPOIS dos cartazes de K.O.: sao 1,05 s ate o nome do vencedor mais
+ * 3 s dele na tela. Aparecer junto cobriria o K.O., que e o momento da
+ * partida. Com empate nao ha segundo cartaz, entao a espera e menor.
+ */
+const elRelatorio = $('#relatorio');
+const T_RELATORIO_KO = 4200;      // 1050 + 3000 do segundo cartaz, com folga
+const T_RELATORIO_EMPATE = 2800;  // so um cartaz
+let relTimer = null;
+
+function esconderRelatorio() {
+  clearTimeout(relTimer);
+  elRelatorio.classList.add('escondido');
+}
+
+/* linha de detalhe de uma rodada, por jogador */
+function detalheRodada(r, p) {
+  if (r.rodada === 'faroeste') {
+    if ((r.queimou || [])[p]) return 'queimou';
+    const t = (r.reacao || [])[p];
+    return t === null || t === undefined ? 'não sacou' : `${Math.round(t)} ms`;
+  }
+  if (r.rodada === 'polichinelo') {
+    const n = (r.polichinelos || [0, 0])[p];
+    return `${n} polichinelo${n === 1 ? '' : 's'}`;
+  }
+  const n = (r.pontos || [0, 0])[p];
+  return `${n} ponto${n === 1 ? '' : 's'}`;
+}
+
+function montarRelatorio(g) {
+  const venc = (g.vencedor === 0 || g.vencedor === 1) ? g.vencedor : null;
+
+  /* faixa do vencedor, na cor do personagem - o mesmo par de regras do aviso
+     de vez: fundo chapado e texto preto ou creme conforme a luminancia */
+  const elVenc = $('#rel-venc');
+  if (venc === null) {
+    elVenc.textContent = 'EMPATE';
+    elVenc.style.background = '#ffe14d';
+    elVenc.style.color = '#121015';
+  } else {
+    const f = LUTADORES[P[venc].cur];
+    elVenc.textContent = `${f.nome.toUpperCase()} VENCEU`;
+    elVenc.style.background = f.cor;
+    elVenc.style.color = contraste(f.cor);
+  }
+
+  /* os dois jogadores, com retrato, para ninguem ter de lembrar quem era 1P */
+  $('#rel-placar').innerHTML = [0, 1].map((p) => {
+    const f = LUTADORES[P[p].cur];
+    const ganhou = (g.historico || []).filter((r) => r.vencedor === p).length;
+    return `<div class="rel-j j${p + 1}" style="--fc:${f.cor}">
+      <img src="${mini(f)}" alt="">
+      <span class="rel-tag bangers">${p + 1}P</span>
+      <span class="rel-nome bangers">${f.nome}</span>
+      <span class="rel-ganhou">${ganhou} de ${(g.historico || []).length} rodadas</span>
+    </div>`;
+  }).join('<div class="rel-x bangers">X</div>');
+
+  const hist = g.historico || [];
+  const alvo = $('#rel-rodadas');
+  if (!hist.length) {
+    alvo.innerHTML = '<p class="rel-vazio">Nenhuma rodada foi at&eacute; o fim.</p>';
+  } else {
+    alvo.innerHTML = hist.map((r) => {
+      const d = RODADAS[r.rodada] || RODADAS.faroeste;
+      const q = (r.vencedor === 0 || r.vencedor === 1) ? r.vencedor : null;
+      const premio = q === null ? 'EMPATE'
+        : `+${r.passos} PARA ${q + 1}P`;
+      return `<div class="rel-linha${q === null ? ' empate' : ' venc' + (q + 1)}">
+        <span class="rel-n bangers">${d.n}</span>
+        <span class="rel-rodada bangers">${d.nome}</span>
+        <span class="rel-v rel-v1${q === 0 ? ' ganhou' : ''}">${detalheRodada(r, 0)}</span>
+        <span class="rel-v rel-v2${q === 1 ? ' ganhou' : ''}">${detalheRodada(r, 1)}</span>
+        <span class="rel-premio bangers">${premio}</span>
+      </div>`;
+    }).join('');
+  }
+
+  /* onde a corda parou. `corda` e negativa para o 1P e positiva para o 2P -
+     a mesma convencao do servidor. */
+  const c = g.corda || 0;
+  $('#rel-corda').textContent = c === 0
+    ? 'A corda terminou no meio.'
+    : `A corda terminou ${Math.abs(c)} de ${g.limite} para o lado do `
+      + `${c < 0 ? '1P' : '2P'}, ${nomeDe(c < 0 ? 0 : 1)}.`;
+}
+
+function mostrarRelatorio(g) {
+  montarRelatorio(g);
+  elRelatorio.classList.remove('escondido');
+}
+
 // ------------------------------------------------------------- cartaz de HQ
 const elCartaz = $('#cartaz');
 let czTimer = null, czFila = null;
@@ -1646,6 +1748,7 @@ function cartaz(op) {
 function limparCartaz() {
   mostrarSinal(false);
   elTutorial.classList.add('escondido');
+  esconderRelatorio();
   clearTimeout(czTimer); clearTimeout(czFila);
   elCartaz.classList.add('escondido');
 }
@@ -1678,6 +1781,8 @@ function verificarEventos(g) {
     const venc = (g.vencedor === 0 || g.vencedor === 1) ? g.vencedor : null;
     if (venc === null) {
       cartaz({ texto: 'EMPATE!', cor: '#ffe14d', cheio: true, dur: 2600 });
+      clearTimeout(relTimer);
+      relTimer = setTimeout(() => mostrarRelatorio(g), T_RELATORIO_EMPATE);
       return;
     }
     const f = LUTADORES[P[venc].cur];
@@ -1687,5 +1792,11 @@ function verificarEventos(g) {
       texto: f.nome.toUpperCase(), sub: 'VENCEU!', cor: f.cor,
       retrato: mini(f), cheio: true, dur: 3000,
     }), 1050);
+    clearTimeout(relTimer);
+    relTimer = setTimeout(() => mostrarRelatorio(g), T_RELATORIO_KO);
+  } else {
+    /* saiu de 'fim' para qualquer outra coisa: recomecou ou voltou para a
+       selecao. O relatorio nao pode ficar por cima da partida nova. */
+    esconderRelatorio();
   }
 }

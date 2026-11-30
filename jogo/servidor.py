@@ -189,6 +189,13 @@ class Jogo:
         self.pontos_rodada = [0, 0]
         self.melhor_rodada = [0.0, 0.0]   # desempate da rodada
         self.ultima_rodada = None  # {"vencedor", "passos", ...}
+        # Uma entrada por rodada FECHADA, na ordem em que foram jogadas. É o
+        # que a tela de fim mostra aos jogadores: até aqui o placar de cada
+        # rodada morria quando a seguinte começava, e no fim só sobrava quem
+        # ganhou a partida. Cada entrada já carrega o detalhe da sua rodada
+        # (reação, pontos ou polichinelos), porque é o mesmo dicionário que
+        # alimenta a tela de fim de rodada.
+        self.historico = []
         self.vencedor = None       # quem ganhou a partida (None = empate)
         self.classificador = classificador_padrao()
         # o tutorial volta ligado a cada partida nova, mesmo que tenha sido
@@ -475,6 +482,10 @@ class Jogo:
             self.corda = max(-self.LIMITE, min(self.LIMITE, self.corda))
         self.ultima_rodada = {"rodada": self.rodada, "vencedor": venc,
                               "passos": passos, **(extra or {})}
+        # `corda` entra DEPOIS do puxão, para o relatório poder mostrar como a
+        # corda andou rodada a rodada e não só onde ela parou.
+        self.ultima_rodada["corda"] = self.corda
+        self.historico.append(self.ultima_rodada)
         self.ir("fim_rodada")
 
     def iniciar_rodada(self, nome):
@@ -767,6 +778,7 @@ def criar_app(args):
                         "turnos": Jogo.TURNOS_ESPELHO,
                         "pontos": list(jogo.pontos_rodada),
                         "ultimaRodada": jogo.ultima_rodada,
+                        "historico": jogo.historico,
                         "vencedor": jogo.vencedor,
                         "reacao": list(jogo.reacao),
                         "queimou": list(jogo.queimou),

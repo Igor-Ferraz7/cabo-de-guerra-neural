@@ -1112,3 +1112,118 @@ html.tv .aj-b         { font-size: calc(1.3vmin * var(--tve)); }
   font-variant-numeric: tabular-nums;
 }
 html.tv #cfg-faixa-nome { font-size: calc(1.3vmin * var(--tve)); }
+
+/* ======================================= relatorio de fim de partida (30/11)
+   A partida passa em ~90 s e o placar de cada rodada some quando a seguinte
+   comeca. Quem jogou saia sem saber o que aconteceu, so quem ganhou.
+
+   Mesmo molde da caixa do tutorial - creme sobre tinta, borda grossa, contorno
+   interno -, porque as duas sao "a tela parou para voce ler". Entra DEPOIS dos
+   cartazes de K.O. (ver T_RELATORIO_KO no app.js): o K.O. e o momento da
+   partida e nao pode ser coberto.
+
+   Abaixo do cartaz no empilhamento (56 contra 60): se por algum motivo os dois
+   coincidirem, quem fica por cima e o cartaz. */
+#relatorio {
+  position: fixed; inset: 0; z-index: 56;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(8, 6, 10, 0.88);
+}
+.rel-caixa {
+  width: min(96vmin, 94vw); max-height: 92vh; overflow: auto;
+  background: rgba(14, 11, 18, 0.98); border: 5px solid #000;
+  outline: 3px solid var(--papel); outline-offset: -11px;
+  box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.8);
+}
+.rel-topo {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1.6vmin; padding: 1.2vmin 2vmin; border-bottom: 5px solid #000;
+  background: rgba(0, 0, 0, 0.35);
+}
+.rel-topo h2 { font-size: 3.4vmin; transform: skew(-6deg); }
+#rel-venc {
+  font-size: 2.6vmin; letter-spacing: 0.06em;
+  padding: 0.5vmin 1.6vmin 0.25vmin; border: 3px solid #000;
+  box-shadow: 4px 4px 0 #000; transform: skew(-8deg);
+}
+
+/* os dois lutadores, com retrato: ninguem tem de lembrar quem era 1P */
+#rel-placar {
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center; gap: 1.6vmin; padding: 1.6vmin 2vmin 0.6vmin;
+}
+.rel-j {
+  display: grid; grid-template-columns: auto auto 1fr;
+  grid-template-rows: auto auto; align-items: center;
+  gap: 0.2vmin 1vmin;
+}
+.rel-j img {
+  grid-row: 1 / 3; width: 7vmin; height: 7vmin; object-fit: cover;
+  object-position: 50% 34%; border: 3px solid #000; background: var(--fc, #444);
+}
+.rel-tag {
+  font-size: 1.8vmin; padding: 0.15vmin 0.7vmin 0.05vmin;
+  border: 2px solid #000; color: var(--tinta); justify-self: start;
+}
+.rel-j.j1 .rel-tag { background: var(--j1); }
+.rel-j.j2 .rel-tag { background: var(--j2); }
+.rel-nome { font-size: 2.6vmin; color: var(--papel); grid-column: 3; grid-row: 1; }
+.rel-ganhou {
+  grid-column: 2 / 4; grid-row: 2;
+  font: 400 1.4vmin 'OS', sans-serif; color: var(--cinza);
+}
+/* o 2P espelhado, para os dois olharem para o meio - como na arena */
+.rel-j.j2 { direction: rtl; }
+.rel-j.j2 > * { direction: ltr; }
+.rel-x { font-size: 3.4vmin; color: var(--cap); }
+
+/* uma linha por rodada */
+#rel-rodadas { padding: 0.6vmin 2vmin 1.4vmin; display: grid; gap: 0.7vmin; }
+.rel-linha {
+  display: grid; grid-template-columns: 3vmin 1fr 1fr 1fr auto;
+  align-items: center; gap: 1.2vmin;
+  padding: 0.8vmin 1.2vmin; border: 3px solid #000; background: #1a1620;
+}
+.rel-linha.venc1 { border-color: var(--j1); box-shadow: 4px 4px 0 var(--j1); }
+.rel-linha.venc2 { border-color: var(--j2); box-shadow: 4px 4px 0 var(--j2); }
+.rel-linha.empate { opacity: 0.75; }
+.rel-n { font-size: 2.4vmin; color: var(--cap); }
+.rel-rodada { font-size: 2vmin; color: var(--papel); letter-spacing: 0.06em; }
+.rel-v {
+  font: 700 1.7vmin/1.2 'OS', sans-serif; color: #cfc8ba;
+  font-variant-numeric: tabular-nums;
+}
+.rel-v2 { text-align: right; }
+/* quem levou a rodada aparece na cor dele, nao so por posicao: de longe a cor
+   e a unica coisa que se le */
+.rel-v1.ganhou { color: var(--j1); }
+.rel-v2.ganhou { color: var(--j2); }
+.rel-premio {
+  font-size: 1.8vmin; letter-spacing: 0.06em; color: var(--cap);
+  white-space: nowrap;
+}
+.rel-linha.empate .rel-premio { color: var(--cinza); }
+.rel-vazio { font: 400 1.7vmin 'OS', sans-serif; color: var(--cinza); }
+
+.rel-pe {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1.6vmin; flex-wrap: wrap;
+  padding: 1.1vmin 2vmin 1.3vmin; border-top: 3px solid #000;
+  background: rgba(0, 0, 0, 0.35);
+  font: 400 1.6vmin 'OS', sans-serif; color: #8e8678;
+}
+.rel-pe b { color: var(--papel); }
+
+/* ---- modo TV: e justamente a tela que as pessoas param para ler ---- */
+html.tv .rel-topo h2   { font-size: calc(3.4vmin * var(--tve)); }
+html.tv #rel-venc      { font-size: calc(2.6vmin * var(--tve)); }
+html.tv .rel-nome      { font-size: calc(2.6vmin * var(--tve)); }
+html.tv .rel-tag       { font-size: calc(1.8vmin * var(--tve)); }
+html.tv .rel-ganhou    { font-size: calc(1.4vmin * var(--tve)); }
+html.tv .rel-x         { font-size: calc(3.4vmin * var(--tve)); }
+html.tv .rel-n         { font-size: calc(2.4vmin * var(--tve)); }
+html.tv .rel-rodada    { font-size: calc(2vmin * var(--tve)); }
+html.tv .rel-v         { font-size: calc(1.7vmin * var(--tve)); }
+html.tv .rel-premio    { font-size: calc(1.8vmin * var(--tve)); }
+html.tv .rel-vazio     { font-size: calc(1.7vmin * var(--tve)); }
+html.tv .rel-pe        { font-size: calc(1.6vmin * var(--tve)); }
