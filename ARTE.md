@@ -156,6 +156,51 @@ cortado — chapéu, mão levantada, cabelo.
 A troca por gesto passou de 420 ms para **320 ms** por passo: atravessar 14 a
 420 ms levaria 5,9 s de braço levantado.
 
+## 2.3.2 Janela adaptativa — o corte reto some (30/11)
+
+Vários retratos têm o personagem cortado por uma **linha vertical reta**. No
+painel da seleção isso aparecia como um corte seco no ombro ou no braço — e o
+contorno do `drop-shadow` ainda **desenhava** essa linha.
+
+Agora o personagem só aparece dentro de uma **faixa vertical inclinada** no
+meio do painel, como os slots do 2XKO; o resto escurece, com o nome do lutador
+correndo atrás em letras vazadas. A largura e a posição da faixa saem de uma
+medição do próprio retrato (`web/fx/cortes.js`): um contorno varia de linha
+para linha, um corte não.
+
+| lutador | janela |
+|---|---|
+| blindado, poze, elon | 0,780 (máximo) |
+| katniss, davi | 0,74 |
+| mentalista | 0,71 |
+| lactea, bolsonaro | 0,67 |
+| virginia | 0,64 |
+| rumpel | 0,62 |
+| lula, michael | 0,66 |
+| jacare, pastor, vini | 0,55 |
+| **neymar** | **0,440 (mínimo)** |
+
+> **`neymar` é o único caso apertado.** Os cortes dele estão a 0,387 um do
+> outro, menos que o mínimo de 0,44: os dois sobram ~1,3% para dentro da
+> janela e quem os cobre é o fio creme da borda. Funciona, mas por um fio.
+> **Ali o conserto é arte nova, não código** — um retrato com o personagem
+> inteiro, ou com mais papel em volta.
+
+**A tela de VS continua mostrando os cortes.** Lá o retrato é `height: 88%`
+dentro de um `clip-path` diagonal: a diagonal esconde o lado de dentro, o lado
+de fora fica exposto perto da borda da tela. `neymar`, `vini` e `pastor` são
+os piores, por terem corte longe da borda da imagem. Fica como ideia aberta.
+
+Para conferir depois de qualquer arte nova:
+
+```
+estudio.html?folha=janela          os 16 no 1P
+estudio.html?folha=janela&lado=1   os 16 no 2P (espelhado)
+```
+
+O rótulo de cada célula traz o corte medido, `jwn` e `jx`; contorno vermelho
+marca quem bateu no mínimo.
+
 ## 2.4 Cursores
 
 `web/cursores/nanquim.svg` (seta) em toda a tela, `mao.svg` (mão apontando) no
