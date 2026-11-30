@@ -454,11 +454,21 @@ mais fraco da familia.
 **O que daria para fazer, em ordem de retorno:**
 
 1. **Enquadrar o corpo inteiro** (de graca, e o maior ganho medido).
-2. **Trocar para `yolo11s-pose.pt`** - mesma API, so `--model`. Custa FPS e
-   precisa ser baixado ANTES (a feira pode nao ter internet).
-   **Nao da para prever o ganho aqui:** o jogo nao grava imagem nenhuma, de
-   proposito, entao nao ha como reexecutar a gravacao com outro modelo. So
-   medindo ao vivo, com os dois modelos, no mesmo enquadramento.
+2. **Trocar para `yolo11s-pose.pt` - considerado e RECUSADO em 30/11.**
+   Medido localmente, montando as arquiteturas pelo YAML (sem baixar pesos):
+   `n` 2,91 M parametros e **7,8 GFLOPs**; `s` 9,95 M e **23,6 GFLOPs**; `m`
+   20,97 M e 72,4. Ou seja o `s` e **3,0x** o custo do `n`, e em CPU isso cai
+   quase linear no tempo: os 81 ms de inferencia medianos do teste0 viram uns
+   240 ms, e os 12,4 FPS viram uns 4 - com duas pessoas no quadro, menos
+   ainda (a medida real de duas pessoas era 8,5 a 9,4 FPS).
+   **O custo cai exatamente nas duas rodadas que dependem de FPS:** a janela
+   de empate do Faroeste e `max(40 ms, intervalo entre quadros)`, entao ela
+   iria de ~80 ms para ~250 ms e quase todo duelo sairia empatado; e o
+   Polichinelo, que a 9 FPS ja tem so ~2 quadros por fase, comecaria a perder
+   salto. O ganho, em troca, seria em poses que o jogo **nunca pede**.
+   Tambem nao daria para prever o ganho antes: o jogo nao grava imagem
+   nenhuma, de proposito, entao nao ha como reexecutar a gravacao com outro
+   modelo - so medindo ao vivo, com os dois, no mesmo enquadramento.
 3. **Aceitar.** As cinco poses que o jogo PEDE - neutra, Y, T, saque, bracos
    abertos - nao cruzam braco nem dobram joelho. O problema so aparece no
    Espelho, quando o jogador inventa uma pose cruzada por conta propria.
