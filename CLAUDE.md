@@ -413,7 +413,9 @@ vez de ser cortado. Para a fala terminar antes do Versus, `T_ESPERA_2P` teria
 de ser **4500** — ao custo de 1,5 s a mais por visitante, num orcamento de
 2 min.
 
-`lactea` e `vini` nao tem bordao (404 tratado: ficam mudos).
+**Os 16 passaram a ter bordão em 30/11** - `lactea` (2,12 s) e `vini`
+(3,96 s) eram os que faltavam. O 404 continua tratado, para um arquivo que
+falte nao quebrar nada.
 
 **O que o YOLO NAO consegue, medido na gravacao de 30/11 (teste0).**
 
@@ -498,6 +500,30 @@ rodadas e o que cada jogador fez em cada uma.
   pede quadro novo dentro desse laco - sem ele o navegador nao manda imagem e
   o servidor nao responde. O historico foi conferido em Python, a tela foi
   conferida no navegador, mas as duas metades nao se encontraram.
+
+**Os dois bordoes que faltavam (30/11, noite).** `vini` e `lactea` sairam de
+Shorts do YouTube escolhidos pela Igor, com `yt-dlp` e `ffmpeg` - ver a receita
+no `COMO_RODAR.md` e as origens no `LICENCAS.md`.
+
+- **O corte sai de uma PAUSA, nao de um numero redondo.** O `silencedetect` do
+  ffmpeg nao achou nada nos dois: sao Shorts com musica por baixo o tempo
+  todo, entao nao ha silencio, ha vale. Medindo o envelope de volume em
+  janelas de 40 ms, as pausas aparecem: no do `vini`, 2,16-2,60 e 7,40-7,68;
+  no da `lactea`, 2,52-3,40 (0,88 s). Os cortes caem nelas, e por isso nenhuma
+  palavra fica partida.
+- **As legendas automaticas dizem ONDE esta a frase** (`--write-auto-subs`),
+  o envelope diz onde da para cortar. Uma coisa nao substitui a outra.
+- **4 s e o teto real, nao 5.** `MAX_BORDAO_MS` corta em 4 s, e o
+  `T_ESPERA_2P` de 5 s foi escolhido justamente para um bordao de 4 s
+  terminar antes do Versus. Um arquivo de 5 s seria cortado no meio da
+  palavra pelo proprio codigo.
+- **Os dois ficaram em -20,0 dB de volume medio**, que e a media dos outros 14
+  (medidos: de -18,7 a -21,3). Um bordao fora desse nivel saltaria no meio dos
+  outros. Picos em -4,9 e -5,1 dB, dentro da faixa dos existentes.
+- Entram com fade de 60 ms na entrada e 200 ms na saida, para o corte nao dar
+  estalo.
+- **Medido no navegador:** os 16 respondem 200 e `duracaoBordao` devolve
+  3.960 ms e 2.120 ms - nenhum dos dois bate no teto de 4 s.
 
 **Playlist de tres faixas e modo TV (30/11, tarde).**
 

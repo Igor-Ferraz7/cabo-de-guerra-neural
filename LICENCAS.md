@@ -101,6 +101,14 @@ versioná-las aqui.
 entrevistas, filmes, memes do YouTube), um por lutador, tocados ao confirmar a
 escolha e no face a face.
 
+**Os 16 lutadores têm bordão desde 30/11.** Os dois que faltavam saíram de
+Shorts do YouTube escolhidos pela Igor:
+
+| lutador | origem | trecho |
+|---|---|---|
+| `vini` | `youtube.com/shorts/apx2h-uc9pw` | 3,44 s a 7,40 s do vídeo (3,96 s) |
+| `lactea` | `youtube.com/shorts/LahN9bZvrtQ` | 0,40 s a 2,52 s do vídeo (2,12 s) |
+
 > **Ao contrário da música, estes estão versionados, por decisão da dupla em
 > 29/11:** sem eles o jogo funciona, mas os lutadores não falam, e copiar a
 > pasta à mão para cada máquina era um passo fácil de esquecer na feira.

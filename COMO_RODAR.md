@@ -215,6 +215,39 @@ funciona inteiro sem ela, porque o `app.js` só avisa o que aconteceu
 | `M` | liga e desliga o som (música **e** efeitos) |
 | `C` | abre a configuração, onde fica a aba **ÁUDIO** |
 
+## Trocar o bordão de um lutador
+
+Precisa de `yt-dlp` (`py -3.12 -m pip install yt-dlp`) e `ffmpeg`, os dois já
+instalados nesta máquina. **Pelo terminal de verdade, não pelo Claude:** o pip
+dentro da ferramenta não chega ao disco.
+
+**1. Baixar o áudio inteiro e as legendas** para `originais/`, que fica fora do
+git. As legendas dizem onde está a frase:
+
+```powershell
+py -3.12 -m yt_dlp -x --audio-format mp3 --audio-quality 0 --write-auto-subs --sub-lang pt --convert-subs srt -P "C:\Users\igors\cabo-de-guerra-neural\web\sons\bordoes\originais" -o "ID.%(ext)s" "URL"
+```
+
+**2. Achar a pausa.** Não corte num número redondo: corte numa pausa, senão a
+palavra fica partida. O `silencedetect` não serve em vídeo com música por
+baixo — não há silêncio, há vale. O jeito que funcionou foi medir o envelope
+de volume em janelas de 40 ms e procurar os vales.
+
+**3. Cortar**, com fade nas duas pontas e o volume no nível dos outros
+(**-20 dB de média**; os 14 antigos vão de -18,7 a -21,3):
+
+```powershell
+ffmpeg -y -ss INICIO -t DURACAO -i "web\sons\bordoes\originais\ID.mp3" -af "afade=t=in:st=0:d=0.06,afade=t=out:st=FIM,d=0.20,volume=GANHOdB" -ar 44100 -ac 2 -b:a 128k "web\sons\bordoes\ID.mp3"
+```
+
+Para descobrir o ganho: corte primeiro sem `volume=`, meça com
+`ffmpeg -i arquivo.mp3 -filter:a volumedetect -f null -` e aplique a diferença
+até -20 dB.
+
+> **O teto é 4 s, não 5.** `MAX_BORDAO_MS` corta em 4 s, e a espera de 5 s
+> antes do Versus foi escolhida para um bordão de 4 s caber. Um arquivo mais
+> longo é cortado no meio da palavra pelo próprio código.
+
 ## Enquadramento: os PÉS têm de aparecer
 
 Medido na gravação de 30/11: em **48,7% dos quadros os dois tornozelos estavam
