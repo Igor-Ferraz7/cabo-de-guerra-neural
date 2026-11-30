@@ -62,7 +62,16 @@ let atual = 0;                  // indice da faixa da vez
 let temMusica = false;          // false se NENHUM dos arquivos existir no disco
 
 /* ---- bordoes dos lutadores (sons/bordoes/<id>.mp3, fora do git) ---- */
-const MAX_BORDAO_MS = 4000;
+/* Teto de seguranca para um audio comprido nao travar a selecao. Subiu de
+   4000 para 5200 em 30/11: o bordao do Bonner tem DUAS falas, uma ate 2,3 s e
+   outra de 4,46 a 5,08 s, com uma pausa no meio que e parte da piada. Cortar
+   em 4 s comia a segunda. Os outros 21 continuam abaixo de 4 s, entao na
+   pratica isto so muda o dele.
+   CONSEQUENCIA: a fala do Bonner termina por volta de 5,05 s depois da trava
+   e o Versus entra aos 5 s (`T_ESPERA_2P`), ou seja ela passa uns 50 ms por
+   cima da vinheta. Para ela caber inteira antes, `T_ESPERA_2P` teria de ir a
+   5400 - ao custo de 0,4 s por visitante. */
+const MAX_BORDAO_MS = 5200;
 /* Quanto a musica cai enquanto um lutador fala. Sao DOIS limites, de
    proposito: a proporcao sozinha nao resolvia, porque o volume da musica e
    escolhido no painel. Com a musica em 100%, 30% dela ainda da 0,30 - quase o

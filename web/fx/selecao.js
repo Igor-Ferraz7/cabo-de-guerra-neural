@@ -64,24 +64,30 @@ export function preparar(el) {
   };
 }
 
-/* Estatica de TV em cada icone da grade. Um <i> por tile, criado uma vez. */
+/* A ESTATICA DE TV NOS ICONES SAIU (30/11). Ela era dois quadros de ruido no
+   icone de destino a cada troca, e na pratica aparecia FORA de hora: a
+   timeline liga o ruido em t=0 e desliga em t=80 ms, e uma troca que comecava
+   antes disso deixava o icone anterior ligado. Com 22 lutadores e a troca a
+   cada 320 ms isso ficou comum - varios icones ao mesmo tempo com cara de
+   chuvisco, como se fosse efeito de `hover`.
+
+   Daria para consertar desligando todos os ruidos no inicio de cada troca,
+   mas o efeito custava mais atencao do que entregava: ele dura 80 ms num
+   icone de 145 px, e quem olha para a grade esta procurando um rosto.
+
+   A funcao fica, devolvendo os tiles: e ela que a troca usa para achar o
+   icone de destino. `alvoTile` devolve `ruido: null` e o `corte()` do motor
+   ja ignora camada nula - nenhuma timeline precisou mudar. */
 export function prepararTiles(raiz) {
-  const tiles = [...(raiz || document).querySelectorAll('.tile')];
-  tiles.forEach((t) => {
-    const dentro = t.querySelector('.in');
-    if (dentro && !dentro.querySelector('.fx-ruido')) {
-      const r = document.createElement('i');
-      r.className = 'fx-ruido';
-      dentro.appendChild(r);
-    }
-  });
-  return tiles;
+  return [...(raiz || document).querySelectorAll('.tile')];
 }
 
+/* `ruido` continua no contrato, sempre nulo, porque a estatica saiu mas as
+   cenas ainda o recebem - e `corte()` ignora camada nula. */
 export function alvoTile(tiles, i) {
   const t = tiles && tiles[i];
   if (!t) return { tileIn: null, ruido: null };
-  return { tileIn: t.querySelector('.in'), ruido: t.querySelector('.fx-ruido') };
+  return { tileIn: t.querySelector('.in'), ruido: null };
 }
 
 /* ----------------------------------------------------------- 3.1 troca rapida

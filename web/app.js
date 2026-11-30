@@ -1073,10 +1073,10 @@ function pintarAvatar(p) {
   img.style.objectPosition = `${f.fx}% ${f.fy}%`;
   el.querySelector('.nome').textContent = f.curto;
 }
-/* Cada partida comeca com uma musica diferente: a da vez para e entra a
-   seguinte da pasta. Num estande que roda a manha inteira, a mesma faixa
-   abrindo todas as partidas cansa quem fica por perto - e os visitantes
-   trocam, mas a dupla do estande nao. */
+/* A musica anda uma faixa a cada virada de tela - entrando na partida E
+   voltando para a selecao. Num estande que roda a manha inteira, a mesma
+   faixa abrindo tudo cansa quem fica por perto: os visitantes trocam, a dupla
+   do estande nao. */
 function trocarMusicaDaPartida() {
   const s = som();
   if (s && s.musicaExiste && s.musicaExiste()) { s.proximaFaixa(); s.musicaLigar(); }
@@ -1106,6 +1106,7 @@ function irParaPartida() {
   cartazEntradaPendente = true;
 }
 function voltarParaSelecao() {
+  trocarMusicaDaPartida();   // volta da partida: proxima faixa
   tela = 'selecao'; prontosEm = 0; espera2pEm = 0;
   elContaVs.classList.add('escondido');
   cartazEntradaPendente = false;
