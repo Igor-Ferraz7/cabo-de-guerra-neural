@@ -500,6 +500,26 @@ rodadas e o que cada jogador fez em cada uma.
   o servidor nao responde. O historico foi conferido em Python, a tela foi
   conferida no navegador, mas as duas metades nao se encontraram.
 
+**A estatica dos icones saiu, e a musica anda nas duas viradas de tela
+(30/11, noite).**
+
+**A estatica de TV dos icones da grade foi removida.** Ela era dois quadros de
+ruido no icone de destino a cada troca. Na pratica aparecia FORA de hora: a
+timeline liga o ruido em t=0 e desliga em t=80 ms, e uma troca que comecasse
+antes disso deixava o icone ANTERIOR ligado. Com 22 lutadores e a troca a cada
+320 ms isso ficou comum - varios icones ao mesmo tempo com cara de chuvisco,
+que e como a Igor viu ("quando passa o mouse").
+
+Daria para consertar apagando todos os ruidos no inicio de cada troca, mas o
+efeito custava mais atencao do que entregava: 80 ms num icone de 145 px,
+enquanto quem olha para a grade esta procurando um rosto. `alvoTile` devolve
+`ruido: null` e o `corte()` do motor ja ignora camada nula - nenhuma timeline
+precisou mudar. **Conferido:** zero elementos e zero regras depois de
+percorrer os 22 a cada 35 ms, que e o ritmo em que o defeito aparecia.
+
+**A musica anda uma faixa tambem ao VOLTAR para a selecao**, nao so ao entrar
+na partida. **Medido:** selecao 1 -> partida 2 -> selecao 3 -> partida 1.
+
 **Seis lutadores novos, playlist que le a pasta, e o cartao da selecao
 (30/11, noite).**
 
@@ -570,9 +590,19 @@ achada pelo envelope de volume, -20 dB de media, fade nas duas pontas.
 **Os 22 falam.** Trechos: Kelmom 3,60 s, Bonner 2,00 s, Jojo 3,48 s, Dileira
 4,00 s (do segundo 19,1, como pedido), Neto 3,60 s, Gusttavo 3,40 s.
 
-- **O do Bonner tinha 5 s, mas 3 deles eram silencio.** A fala vai de 0,36 a
-  2,28 s e depois ha 2,16 s de nada mais um rabicho. Cortar em 2,00 s nao
-  perdeu palavra nenhuma - e o teto do codigo continua sendo 4 s.
+- **O do Bonner tem DUAS falas, e a primeira versao comeu a segunda.** O
+  envelope em janelas de 40 ms mostrou um vale de 2,16 s depois de 2,3 s, e eu
+  tratei o resto como rabicho. Em janelas de 20 ms aparece o que faltava: ha
+  fala de novo de **4,46 a 5,08 s**, e a pausa no meio e parte da piada. O
+  corte passou a ser 0,30 a 5,10 s, **4,80 s**, com tudo dentro.
+  **Licao para o proximo:** um vale longo no meio nao quer dizer que o audio
+  acabou. Olhar o envelope ATE O FIM do arquivo, nao so ate o primeiro
+  silencio grande.
+- Por causa dele, `MAX_BORDAO_MS` subiu de 4000 para **5200**. Os outros 21
+  continuam abaixo de 4 s, entao na pratica so muda o dele. A fala termina por
+  volta de 5,05 s depois da trava e o Versus entra aos 5 s: ela passa uns
+  50 ms por cima da vinheta. Para caber inteira antes, `T_ESPERA_2P` teria de
+  ir a 5400, ao custo de 0,4 s por visitante.
 - O download do Bonner falhou na primeira vez com **HTTP 429** nas legendas;
   refazer sem `--write-auto-subs` resolveu.
 

@@ -114,7 +114,7 @@ Shorts do YouTube escolhidos pela Igor:
 | lutador | origem | trecho |
 |---|---|---|
 | `padrekelmom` | `youtube.com/shorts/RBkF65v1fCU` | 2,60 s a 6,20 s (3,60 s) |
-| `williambonner` | `youtube.com/shorts/FYWXlqLCDJ4` | 0,36 s a 2,36 s (2,00 s) |
+| `williambonner` | `youtube.com/shorts/FYWXlqLCDJ4` | 0,30 s a 5,10 s (4,80 s) |
 | `jojotodynho` | `youtube.com/watch?v=aWGPDOeB1yY` | 0,28 s a 3,76 s (3,48 s) |
 | `dileira` | `youtube.com/shorts/5wpMq33cfBM` | 19,10 s a 23,10 s (4,00 s) |
 | `neto` | `youtube.com/shorts/dBAEBSp5q2g` | 0,00 s a 3,60 s (3,60 s) |

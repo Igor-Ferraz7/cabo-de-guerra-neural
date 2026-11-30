@@ -198,6 +198,14 @@ e 0,875). Nos outros treze o corte está na borda ou perto dela.
 
 ## 2.3.3 O cartão da seleção (30/11)
 
+> **A estática de TV dos ícones da grade saiu em 30/11.** Eram dois quadros de
+> ruído no ícone de destino a cada troca. Com 22 lutadores e a troca a cada
+> 320 ms ela passou a ficar **presa** em vários ícones ao mesmo tempo — a
+> timeline liga o ruído em t=0 e desliga em t=80 ms, e uma troca que começasse
+> antes disso deixava o anterior ligado. 80 ms num ícone de 145 px não paga o
+> conserto: quem olha para a grade está procurando um rosto.
+
+
 Dentro do cartão (`.quadro`), de baixo para cima:
 
 | camada | o que é |
