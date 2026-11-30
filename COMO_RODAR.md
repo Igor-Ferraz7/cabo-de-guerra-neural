@@ -215,6 +215,19 @@ funciona inteiro sem ela, porque o `app.js` só avisa o que aconteceu
 | `M` | liga e desliga o som (música **e** efeitos) |
 | `C` | abre a configuração, onde fica a aba **ÁUDIO** |
 
+### Bordões dos lutadores
+
+Cada lutador fala ao ser **travado**, e a música abaixa enquanto ele fala.
+Fala **um de cada vez**: o face a face não dispara bordão nenhum.
+
+Depois que o 2P trava, o jogo **espera 3 s** antes de entrar no Versus, para a
+fala dele aparecer. O número é `T_ESPERA_2P`, no topo de `web/app.js`. Os
+arquivos têm 4 s, então o finalzinho toca por cima da vinheta; para a fala
+acabar antes do Versus, ponha **4500** — custa 1,5 s a mais por visitante.
+
+`lactea` e `vini` ainda não têm arquivo de bordão: ficam mudos, sem quebrar
+nada.
+
 ### Música tema
 
 A música toca **em laço**, na seleção e na partida, sem reiniciar na troca de

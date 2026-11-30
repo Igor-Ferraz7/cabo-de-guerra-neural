@@ -381,6 +381,38 @@ Duas consequencias praticas:
 sobre os dados do proprio treino e nao podem ser apresentados como
 generalizacao. E o teste barato de `PROXIMOS_PASSOS.md`, e segue por fazer.
 
+**Bordoes: um de cada vez, e a musica abaixa de verdade (30/11).** Tres
+coisas, todas na mesma cena de escolher o lutador.
+
+1. **A musica nao abaixava o suficiente.** O desconto era so proporcional
+   (`0,3 x volMusica`). Com a musica alta no painel — que e como ela fica num
+   estande vazio chamando gente — 30% de 1,0 da 0,30, quase o nivel da
+   propria voz (0,9 x volume dos efeitos). Agora sao **dois limites**:
+   `min(volMusica x 0,22, 0,12)`, com teto **absoluto**. Assim a musica fica
+   baixa enquanto alguem fala em qualquer ajuste do painel.
+   **Medido** no proprio elemento `<audio>`: 0,45 → **0,099**, e volta a 0,45
+   quando a fala acaba.
+2. **O face a face nao fala mais.** Travar o 2P cancelava o bordao dele
+   (`clearTimeout(bordaoPendente)` dentro de `sel:prontos`) e disparava os
+   **dois juntos** na vinheta. **Medido antes:** `blindado.mp3` e
+   `michael.mp3` tocando sobrepostos por 3,5 s — nao se entendia nenhum dos
+   dois. Agora cada lutador fala sozinho, na sua trava.
+3. **Pausa de 3 s depois de travar o 2P** (`T_ESPERA_2P`), estado novo
+   `espera2p` entre `selecao` e `prontos`. Antes, travar o segundo cortava na
+   hora para o Versus. **Medido:** bordao comeca 251 ms depois da trava,
+   Versus entra a 3.132 ms, partida a 5.080 ms, e **no maximo 1 bordao
+   tocando** em qualquer instante. Desistir (`G` / `Backspace`) dentro da
+   janela cancela: nao entra na partida.
+
+**Ressalva sobre os 3 s:** os arquivos de bordao tem **4 s** (11 dos 14; so
+lula 2,1 s, elon e rumpel 3 s). Comecando em +250 ms, a fala termina em
+4,25 s. Com a pausa em 3 s o fim do bordao toca **por cima** da vinheta, em
+vez de ser cortado. Para a fala terminar antes do Versus, `T_ESPERA_2P` teria
+de ser **4500** — ao custo de 1,5 s a mais por visitante, num orcamento de
+2 min.
+
+`lactea` e `vini` nao tem bordao (404 tratado: ficam mudos).
+
 **Cor das rodadas e contorno dos retratos (28/11).**
 
 - Os chips de rodada eram texto **preto sobre amarelo** na rodada ativa. De

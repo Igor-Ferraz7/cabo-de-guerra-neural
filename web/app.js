@@ -68,6 +68,14 @@ const T_PAROU    = 350;    // ms sem trocar antes de valer "o cursor parou"
    `let` de modulo lido antes da declaracao (zona morta temporal) */
 let cartazEntradaPendente = false;
 const T_PRONTOS  = 2000;   // ms na tela "PRONTOS!" antes da partida
+/* Pausa entre travar o 2P e entrar no face a face. Existe para o bordao do 2P
+   ter tempo de falar sozinho: antes, travar o segundo cortava na hora para o
+   Versus e os dois bordoes saiam por cima um do outro.
+   Os arquivos de bordao tem 4 s (ver COMO_RODAR.md), e o bordao comeca 250 ms
+   depois da trava, entao com 3 s ele ainda esta tocando quando a vinheta
+   entra - e segue tocando por cima dela, que e melhor que ser cortado. Para a
+   fala terminar ANTES do Versus, este numero teria de ser 4500. */
+const T_ESPERA_2P = 3000;
 
 const OSSOS = [[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],
                [11,13],[13,15],[12,14],[14,16]];
@@ -93,9 +101,10 @@ const elBlocoSem = $('#bloco-sem');
 // ------------------------------------------------------------- estado
 let ws = null, emVoo = false;
 let dados = null, recebidoEm = 0, aviso = 'Ligando a câmera...';
-let tela = 'selecao';           // 'selecao' | 'prontos' | 'partida'
+let tela = 'selecao';           // 'selecao' | 'espera2p' | 'prontos' | 'partida'
 let prontosEm = 0, tAnterior = 0;
-let durProntos = T_PRONTOS;     // cresce quando os dois bordoes tocam no face a face
+let espera2pEm = 0;             // instante em que o 2P travou (pausa do bordao)
+const durProntos = T_PRONTOS;   // o face a face nao fala mais: duracao fixa
 
 const P = [
   { cur: 0, travado: false, conf: 0, ultimoMov: 0, paradoEm: 0, revelado: false },
@@ -717,26 +726,26 @@ function travar(p) {
   }
   if (window.FX) window.FX.emit('sel:travou', { p, i: P[p].cur, id: LUTADORES[P[p].cur].id, cor: LUTADORES[P[p].cur].cor });
   if (P[0].travado && P[1].travado) {
-    tela = 'prontos'; prontosEm = performance.now();
-    durProntos = T_PRONTOS;
-    if (window.FX) {
-      const ficha = (i) => {
-        const f = LUTADORES[P[i].cur];
-        return { id: f.id, nome: f.nome, curto: f.curto, cor: f.cor, arte: arte(f), fx: f.fx, fy: f.fy };
-      };
-      /* sem bordao, a vinheta ocupa so os T_PRONTOS que ja existiam; com os
-         dois bordoes tocando juntos, o face a face segura ate o mais comprido
-         terminar (no maximo ~4,7 s) */
-      if (window.FX.duracaoVinheta) {
-        durProntos = window.FX.duracaoVinheta([LUTADORES[P[0].cur].id, LUTADORES[P[1].cur].id], T_PRONTOS);
-      }
-      window.FX.emit('sel:prontos', { a: ficha(0), b: ficha(1), dur: durProntos });
-    }
+    /* Nao entra no Versus agora: espera T_ESPERA_2P para o bordao do 2P falar
+       sozinho. Quem desistir (G / Backspace) nesta janela cancela, porque
+       `destravar()` troca a tela e o laco so olha para 'espera2p'. */
+    tela = 'espera2p'; espera2pEm = performance.now();
   }
+}
+
+/* Fim da pausa: ai sim o face a face. */
+function entrarNoVersus() {
+  tela = 'prontos'; prontosEm = performance.now();
+  if (!window.FX) return;
+  const ficha = (i) => {
+    const f = LUTADORES[P[i].cur];
+    return { id: f.id, nome: f.nome, curto: f.curto, cor: f.cor, arte: arte(f), fx: f.fx, fy: f.fy };
+  };
+  window.FX.emit('sel:prontos', { a: ficha(0), b: ficha(1), dur: durProntos });
 }
 function destravar(p) {
   if (!P[p].travado || tela === 'partida') return;
-  P[p].travado = false; tela = 'selecao'; prontosEm = 0;
+  P[p].travado = false; tela = 'selecao'; prontosEm = 0; espera2pEm = 0;
   pintarLado(p, false); pintarRoster();
   if (window.FX) {
     window.FX.emit('sel:cancelar-vinheta', {});   // desfez enquanto ela corria
@@ -796,6 +805,7 @@ function atualizarSelecao(dt, agora) {
     }
   }
 
+  if (tela === 'espera2p' && agora - espera2pEm > T_ESPERA_2P) entrarNoVersus();
   if (tela === 'prontos' && agora - prontosEm > durProntos) irParaPartida();
 }
 
@@ -832,7 +842,7 @@ function irParaPartida() {
   cartazEntradaPendente = true;
 }
 function voltarParaSelecao() {
-  tela = 'selecao'; prontosEm = 0;
+  tela = 'selecao'; prontosEm = 0; espera2pEm = 0;
   cartazEntradaPendente = false;
   cordaAnt = null;              // senao a primeira corda da partida nova "anda"
   if (window.FX) window.FX.emit('sel:cancelar-vinheta', {});

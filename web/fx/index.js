@@ -79,16 +79,20 @@ const MANEJO = {
     tocar(`sel${d.p}`, S.destrava(ctx, d));
   },
 
-  /* no face a face falam os dois juntos: o bordao da trava do 2P (que acabou
-     de ser agendado) da lugar aos dois bordoes ao mesmo tempo */
+  /* O face a face NAO fala mais. Os dois bordoes ao mesmo tempo viravam uma
+     mistura em que nao se entendia nenhum dos dois - e o do 1P, que ja estava
+     tocando, continuava por baixo. Agora cada lutador fala sozinho, na sua
+     trava, e o app.js segura T_ESPERA_2P antes de emitir este evento para o
+     bordao do 2P ter tempo.
+
+     O bordao do 2P pode ainda estar tocando quando a vinheta entra: deixa
+     terminar. Cortar no meio e justamente o que se queria evitar. */
   'sel:prontos': (d) => {
-    clearTimeout(bordaoPendente);
     if (!vn) return;
     V.limparVinheta(vn);
     tocar('vinheta', V.vinheta(vn, {
       a: d.a, b: d.b, troca: (d.dur || 2000) / 1000,
     }));
-    bordaoPendente = setTimeout(() => SOM.bordoesJuntos([d.a.id, d.b.id]), FALA_INICIO);
   },
 
   /* a partida foi abortada no meio da vinheta (ESC, reinicio): sem isto a

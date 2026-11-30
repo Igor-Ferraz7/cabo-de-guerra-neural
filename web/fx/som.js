@@ -45,7 +45,14 @@ let temMusica = false;          // false se o arquivo nao existir no disco
 
 /* ---- bordoes dos lutadores (sons/bordoes/<id>.mp3, fora do git) ---- */
 const MAX_BORDAO_MS = 4000;
-const ABAIXA_MUSICA = 0.3;      // a musica cai para 30% enquanto alguem fala
+/* Quanto a musica cai enquanto um lutador fala. Sao DOIS limites, de
+   proposito: a proporcao sozinha nao resolvia, porque o volume da musica e
+   escolhido no painel. Com a musica em 100%, 30% dela ainda da 0,30 - quase o
+   nivel da propria voz (0,9 x volume dos efeitos), e quem esta no estande
+   diz, com razao, que "a musica nao abaixa". O teto absoluto garante que
+   enquanto alguem fala a musica fica baixa de verdade, em qualquer ajuste. */
+const ABAIXA_MUSICA = 0.22;     // proporcao do volume escolhido
+const TETO_FALANDO = 0.12;      // ...e nunca acima disto, em termos absolutos
 const bordoes = {};             // id do lutador -> Howl (false = arquivo nao existe)
 let falando = [];               // bordoes tocando agora: [{ h, voz, corte }]
 
@@ -203,8 +210,12 @@ export const SOM = {
      nada e o jogo segue igual. Um bordao novo cala o que estiver tocando. */
   bordao(id) { this.bordoesJuntos([id]); },
 
-  /* face a face: os dois lutadores falam AO MESMO TEMPO. Segue o volume dos
-     efeitos, e a musica abaixa enquanto eles falam para a voz aparecer. */
+  /* Toca um ou mais bordoes. Hoje o jogo so chama com UM id de cada vez: os
+     dois lutadores falando ao mesmo tempo no face a face viravam uma mistura
+     em que nao se entendia nenhum dos dois. Agora cada um fala na sua vez, ao
+     travar. A funcao continua aceitando lista porque calar/abaixar a musica ja
+     era feito em conjunto, e porque e ela que garante que um bordao novo cala
+     o anterior. */
   bordoesJuntos(ids) {
     this.pararBordao(0);
     if (this.mudo || !this.carregado) return;
@@ -246,7 +257,9 @@ export const SOM = {
   /* so mexe na musica se ela estiver tocando: sem o arquivo (fora do git) o
      Howl fica carregando, e um fade pedido ai ficaria na fila do Howler */
   musicaAbaixar() {
-    if (this.musicaTocando() && !this.mudo) musica.fade(musica.volume(), this.volMusica * ABAIXA_MUSICA, 150);
+    if (!this.musicaTocando() || this.mudo) return;
+    const alvo = Math.min(this.volMusica * ABAIXA_MUSICA, TETO_FALANDO);
+    musica.fade(musica.volume(), alvo, 150);
   },
 
   musicaVoltar() {
