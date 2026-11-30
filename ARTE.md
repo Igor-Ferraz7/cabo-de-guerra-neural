@@ -156,65 +156,28 @@ cortado — chapéu, mão levantada, cabelo.
 A troca por gesto passou de 420 ms para **320 ms** por passo: atravessar 14 a
 420 ms levaria 5,9 s de braço levantado.
 
-## 2.3.2 O corte reto esmaecido (30/11)
+## 2.3.2 Esconder o corte reto dos retratos — tentado e recusado (30/11)
 
-Vários retratos têm o personagem cortado por uma **linha vertical reta**. No
-painel da seleção isso aparecia como um corte seco no ombro ou no braço — e o
-contorno do `drop-shadow` ainda **desenhava** essa linha.
+Vários retratos têm o personagem cortado por uma **linha vertical reta**, e o
+`drop-shadow` ainda desenha um contorno em cima dela. Duas tentativas de
+esconder isso foram feitas e **as duas foram recusadas ao serem vistas na
+tela**. O código saiu inteiro; fica o registro para não voltarem iguais.
 
-**O que ficou:** um esmaecido curto **exatamente onde a imagem já corta**. A
-linha dura vira uma passagem de ~7% da largura do retrato e o contorno se
-dissolve junto. Nada além disso é escondido, nada é escurecido, nada se move.
-O corte é medido no próprio retrato por `web/fx/cortes.js` — um contorno varia
-de linha para linha, um corte não.
+1. **Janela adaptativa.** O personagem só dentro de uma faixa inclinada no
+   meio do painel, o resto escurecido, nome correndo atrás — os slots do
+   2XKO. **A faixa é medida em altura do painel e o personagem não é**, então
+   ela passava por cima de ombro e braço. Trocava um corte reto por outro, em
+   lugar pior. Para tentar de novo seria preciso alinhar a faixa ao **corpo**,
+   não ao painel — ou seja, medir onde o corpo está, não só onde a imagem
+   acaba.
+2. **Esmaecido no próprio corte.** Uma passagem de ~7% da largura do retrato
+   exatamente onde a imagem corta. Não cortava nada a mais, mas também não
+   agradou.
 
-> **A janela foi tentada e descartada.** O personagem só dentro de uma faixa
-> inclinada no meio do painel, o resto escurecido, com o nome correndo atrás,
-> nos slots do 2XKO. Em imagem parada parecia boa; **com os lutadores dentro,
-> ela passava por cima de ombro e braço** — a faixa é medida em altura do
-> painel e o personagem não é. Trocava um corte reto por outro, em lugar pior.
-> Fica registrado para não ser tentada de novo do mesmo jeito. Para voltar a
-> ela seria preciso alinhar a faixa ao **personagem**, não ao painel, e isso
-> pede medir onde o corpo está — não só onde a imagem acaba.
-
-Cortes medidos (fração da largura do retrato; `—` = aquele lado não tem corte):
-
-| lutador | esquerda | direita |
-|---|---|---|
-| blindado | 0,000 | 1,000 |
-| poze | 0,000 | 1,000 |
-| bolsonaro | 0,000 | 0,700 |
-| davi | 0,000 | 0,767 |
-| lactea | 0,000 | 0,704 |
-| lula | 0,000 | 0,692 |
-| michael | 0,000 | 0,692 |
-| mentalista | 0,000 | 0,738 |
-| katniss | 0,000 | — |
-| elon | 0,037 | 0,875 |
-| rumpel | 0,063 | — |
-| jacare | 0,071 | 0,654 |
-| virginia | 0,146 | — |
-| **neymar** | **0,229** | **0,646** |
-| pastor | — | 0,762 |
-| vini | — | 0,846 |
-
-**`neymar`, `jacare` e `elon` são os que têm corte longe da borda da imagem**
-— é neles que o esmaecido come desenho, e não só margem. Se houver arte nova
-em algum, que seja nesses três.
-
-**A tela de VS continua mostrando os cortes.** Lá o retrato é `height: 88%`
-dentro de um `clip-path` diagonal: a diagonal esconde o lado de dentro, o lado
-de fora fica exposto perto da borda da tela. Fica como ideia aberta.
-
-Para conferir depois de qualquer arte nova:
-
-```
-estudio.html?folha=corte          os 16 no 1P
-estudio.html?folha=corte&lado=1   os 16 no 2P (espelhado)
-```
-
-O rótulo de cada célula traz o corte medido.
-
+**Decisão: fica como está, com o corte à mostra.** O conserto de verdade é
+arte nova nos retratos cujo corte fica longe da borda da imagem — medidos:
+`neymar` (0,229 e 0,646 da largura), `jacaré` (0,071 e 0,654) e `elon` (0,037
+e 0,875). Nos outros treze o corte está na borda ou perto dela.
 
 ## 2.4 Cursores
 

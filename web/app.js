@@ -44,12 +44,6 @@ const mini = (f) => `img/mini/${f.id}.webp`;       // 240px, grade e avatares
    a um em tempo ocioso, para a primeira troca de lutador nao gaguejar. */
 LUTADORES.forEach(f => { const i = new Image(); i.src = mini(f); });
 
-/* Mede o corte dos dezesseis retratos ja no carregamento, para a primeira
-   troca de lutador nao esperar pela analise. E so ler o alfa de um
-   canvas de 240 px: custa menos que decodificar o retrato, que ja esta sendo
-   feito logo abaixo. */
-if (window.CORTES) window.CORTES.aquecer(LUTADORES.map(arte));
-
 const ocioso = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
 (function aquecerGrandes(n = 0) {
   if (n >= LUTADORES.length) return;
@@ -737,12 +731,6 @@ function pintarLado(p, animar) {
   el.style.setProperty('--fc', f.cor);
   const fig = el.querySelector('.fig');
   if (fig.getAttribute('src') !== arte(f)) { fig.src = arte(f); fig.alt = f.nome; }
-  /* Esmaece o retrato EXATAMENTE onde a imagem ja corta, para a linha reta -
-     e o contorno que o drop-shadow desenhava em cima dela - deixar de
-     aparecer. Mede a imagem uma vez por lutador, com cache. Ver
-     web/fx/cortes.js. Sem o script, ou com os pixels ilegiveis, o painel fica
-     exatamente como era. */
-  if (window.CORTES) window.CORTES.aplicar(quadro, arte(f));
   el.querySelector('.nome').textContent = f.nome;
   el.querySelector('.meta').textContent = `${f.ori} · ${f.estilo}`;
   el.querySelector('.stats').innerHTML = f.stats.map((v, i) =>

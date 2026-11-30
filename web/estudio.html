@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estúdio de animação — Cabo de Guerra Neural</title>
-<link rel="stylesheet" href="estilo.css?v=8">
+<link rel="stylesheet" href="estilo.css?v=3">
 <style>
 /* O estúdio monta a seleção SEM câmera e SEM servidor, para que qualquer cena
    possa ser congelada num instante exato e fotografada. É o laço de
@@ -68,8 +68,6 @@ body.estudio #palco, body.estudio #modos { display: none; }
   <a href="?folha=trava">trava</a>
   <a href="?folha=destrava">destrava</a>
   <a href="?folha=vinheta">vinheta</a>
-  <a href="?folha=corte">corte 1P</a>
-  <a href="?folha=corte&amp;lado=1">corte 2P</a>
   <a href="?cena=revelacao&amp;t=0.3">uma só: revelação em 300 ms</a>
   <span id="est-ajuda"></span>
 </div>
@@ -78,7 +76,6 @@ body.estudio #palco, body.estudio #modos { display: none; }
 
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
-<script src="fx/cortes.js"></script>
 <script type="module">
 import { preparar, prepararTiles, alvoTile, troca, revelacao, trava, destrava, carga }
   from './fx/selecao.js';
@@ -86,19 +83,14 @@ import { preparar as prepararVinheta, vinheta } from './fx/vinheta.js';
 
 const ficha = (f) => ({ nome: f.nome, cor: f.cor, arte: `img/${f.id}.webp`, fx: f.fx, fy: f.fy });
 
-/* O elenco sai do PRÓPRIO app.js, não de uma cópia colada aqui — como o molde
-   do painel sai do próprio index.html. Uma cópia de 4 lutadores era o que
-   havia antes, e com 16 na grade ela passou a mentir justamente na folha que
-   existe para conferir os 16. O `new Function` roda um literal de array do
-   nosso próprio arquivo, servido do mesmo endereço: é ferramenta de
-   desenvolvimento, não vai para a feira. */
-async function lerElenco() {
-  const txt = await (await fetch('app.js')).text();
-  const m = txt.match(/const LUTADORES = \[([\s\S]*?)\n\];/);
-  if (!m) throw new Error('não achei LUTADORES no app.js');
-  return (new Function('return [' + m[1] + ']'))();
-}
-let ELENCO = [];
+/* Os retratos são lidos do disco por nome. O estúdio é ferramenta de
+   desenvolvimento: se um id mudar em app.js, troque aqui. */
+const ELENCO = [
+  { id: 'neymar',  nome: 'Neymar Jr',  ori: 'Beira do gramado', estilo: 'Drible e cai',   cor: '#ffd400', fx: 50, fy: 35, stats: [3,5,4,5] },
+  { id: 'katniss', nome: 'Katniss',    ori: 'Distrito 12',      estilo: 'Arco e flecha',  cor: '#5d6d7e', fx: 50, fy: 33, stats: [3,5,5,4] },
+  { id: 'lula',    nome: 'Lula',       ori: 'Torno mecânico',   estilo: 'Queda de braço', cor: '#e8322b', fx: 50, fy: 40, stats: [4,2,4,5] },
+  { id: 'virginia',nome: 'Virgínia',   ori: 'Live das 20h',     estilo: 'Dancinha de corte', cor: '#ff2d8a', fx: 50, fy: 33, stats: [3,4,3,4] },
+];
 const ROTULOS = ['FORÇA', 'VELOC', 'ALCANCE', 'TÉCNICA'];
 const arte = (f) => `img/${f.id}.webp`;
 
@@ -212,53 +204,13 @@ function celulaVinheta(palcoPai, f, anterior, t) {
   return cel;
 }
 
-/* Uma célula da folha do CORTE ESMAECIDO: o painel de verdade, pintado com um
-   lutador e com `CORTES.aplicar()` — a mesma função que o jogo chama. A folha
-   não reimplementa nada; se ela estiver certa, a tela está certa. */
-async function celulaCorte(palco, html, f, lado) {
-  const cel = document.createElement('div');
-  cel.className = 'cel';
-  palco.appendChild(cel);
-  cel.innerHTML = '<div class="rot">…</div>' + html;
-  const el = cel.querySelector('.lutador');
-  el.removeAttribute('id');
-  el.classList.remove('l1', 'l2');
-  el.classList.add(lado ? 'l2' : 'l1');
-  pintar(el, f);
-  const quadro = el.querySelector('.quadro');
-  const r = await CORTES.aplicar(quadro, arte(f));
-  const n = (v) => (v == null ? '—' : v.toFixed(3));
-  const { fe, fd } = r.corte;
-  /* Corte LONGE da borda da imagem é o caso em que o esmaecido come desenho
-     de verdade, e não só a margem. É o que vale olhar de perto. */
-  const dentro = (fe != null && fe > 0.08) || (fd != null && fd < 0.92);
-  cel.querySelector('.rot').textContent =
-    `${f.id} · corte ${n(fe)}/${n(fd)}` + (dentro ? ' · CORTE PARA DENTRO' : '');
-  if (dentro) cel.style.outline = '2px solid #ff3b30';
-  return cel;
-}
-
 (async function () {
-  ELENCO = await lerElenco();
   const m = await molde();
   const palco = document.getElementById('palco-est');
   const cena = q.get('cena') || q.get('folha') || 'troca';
   const dir = Number(q.get('dir') || 1);
   const f = ELENCO[Number(q.get('i') || 0) % ELENCO.length];
   const ant = ELENCO[(Number(q.get('i') || 0) + 1) % ELENCO.length];
-
-  if (cena === 'corte') {
-    palco.className = 'folha';
-    palco.style.gridTemplateColumns = 'repeat(4, 1fr)';
-    const lado = Number(q.get('lado') || 0);
-    for (const f of ELENCO) await celulaCorte(palco, m.lado, f, lado);
-    document.getElementById('est-sub').textContent =
-      `folha de contato · corte esmaecido · ${ELENCO.length} lutadores · ${lado ? '2P (espelhado)' : '1P'}`;
-    document.getElementById('est-ajuda').textContent =
-      'vermelho = o corte está longe da borda da imagem: é onde o esmaecido come desenho';
-    document.body.dataset.pronto = '1';
-    return;
-  }
 
   if (!CENAS[cena]) { document.getElementById('est-sub').textContent = `cena '${cena}' não existe`; return; }
 
