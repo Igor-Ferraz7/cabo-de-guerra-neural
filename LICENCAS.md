@@ -68,24 +68,32 @@ personagens originais do protótipo "Punho de Nanquim".
 > 2. **por que estes personagens** — inclusive a leitura que o público pode
 >    fazer de duas figuras políticas em lados opostos de um cabo de guerra.
 
-## Música tema — NÃO está no repositório
+## Música — NENHUMA faixa está no repositório
 
-`web/musica/tema.mp4` é um arranjo de *Cool Jam (Arashi no Saxophone 3)*, da
-trilha de **The King of Fighters '97** (SNK). É obra comercial de terceiro.
+A trilha é uma **playlist de três faixas**, tocadas em sequência e em laço:
 
-> **Por isso ela está no `.gitignore`.** O repositório é **público** por
-> obrigação da AGPL da Ultralytics, e subir uma faixa comercial num
-> repositório público é redistribuí-la — coisa diferente de tocar música de
-> fundo num trabalho acadêmico apresentado uma manhã.
+| arquivo | faixa | origem |
+|---|---|---|
+| `web/musica/tema.mp4` | *Cool Jam (Arashi no Saxophone 3)* | **The King of Fighters '97** (SNK) |
+| `web/musica/cool_jam_2.mp4` | *Cool Jam 2*, tema do Iori | **The King of Fighters '97** (SNK) |
+| `web/musica/street_fighter.mp4` | *Guile Theme* | **Super Street Fighter II** (Capcom) |
+
+As três são obra comercial de terceiro.
+
+> **Por isso a pasta inteira está no `.gitignore`.** O repositório é
+> **público** por obrigação da AGPL da Ultralytics, e subir faixa comercial
+> num repositório público é redistribuí-la — coisa diferente de tocar música
+> de fundo num trabalho acadêmico apresentado uma manhã.
 >
-> O arquivo fica no disco de quem monta o estande. O jogo procura por ele ao
-> abrir; **se não achar, roda inteiro, só sem música** (`web/fx/som.js`).
+> Os arquivos ficam no disco de quem monta o estande. O jogo procura por eles
+> ao abrir; **faixa que não achar é saltada, e faltando todas ele roda
+> inteiro, só sem música** (`web/fx/som.js`).
 >
-> Quem clonar o repositório não recebe a música, e isso é proposital.
+> Quem clonar o repositório não recebe nenhuma das três, e isso é proposital.
 
 Se o professor pedir que o jogo rode igual em qualquer máquina sem nada a
-copiar à mão, a saída é trocar por uma faixa livre (CC0 ou CC-BY) e só então
-versioná-la aqui.
+copiar à mão, a saída é trocar por faixas livres (CC0 ou CC-BY) e só então
+versioná-las aqui.
 
 ## Bordões dos lutadores — ESTÃO no repositório
 

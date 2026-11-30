@@ -215,6 +215,35 @@ funciona inteiro sem ela, porque o `app.js` só avisa o que aconteceu
 | `M` | liga e desliga o som (música **e** efeitos) |
 | `C` | abre a configuração, onde fica a aba **ÁUDIO** |
 
+## Modo TV — ligue no estande
+
+Aperte **`V`** (ou o botão no topo da aba **JOGO** da configuração). O texto do
+tutorial, das instruções e dos chips de rodada cresce ~40%, para ler de 3 m.
+A escolha fica gravada neste navegador.
+
+Não é automático de propósito: **o navegador não sabe que a tela é uma TV**.
+Uma TV de 1080p e um monitor de 1080p são a mesma tela para o CSS, e o que
+muda é a distância de quem lê — isso nenhuma media query mede.
+
+> O painel do lutador encolhe um pouco (36vh → 30vh) para o texto maior caber.
+> É de propósito: medido a 1920x1080, sem isso o painel saía da área dele.
+
+## A música
+
+Três faixas, em sequência, em laço:
+
+1. `web/musica/tema.mp4` — Cool Jam
+2. `web/musica/cool_jam_2.mp4` — Cool Jam 2 (Iori)
+3. `web/musica/street_fighter.mp4` — Guile Theme
+
+Quando a terceira acaba, volta para a primeira. **Nenhuma vai no repositório**
+(são faixas comerciais e o repositório é público — ver `LICENCAS.md`): quem
+monta o estande copia a pasta `web/musica/` à mão. **Faixa que faltar é
+saltada**; faltando todas, o jogo roda inteiro, só sem música.
+
+Na aba **ÁUDIO** da configuração: volume da música e dos efeitos separados, o
+nome da faixa que está tocando e um botão **PRÓXIMA FAIXA**.
+
 ## Como se escolhe o lutador
 
 ### Pelo corpo: a alavanca do antebraço

@@ -44,6 +44,8 @@ Jogo interativo em que **duas pessoas disputam um cabo de guerra virtual usando 
 
 | Item | Situação |
 |---|---|
+| Música | **Playlist de 3 faixas** em `web/musica/` (fora do git): `tema.mp4`, `cool_jam_2.mp4`, `street_fighter.mp4`. Tecla do painel: aba ÁUDIO. |
+| Modo TV | Tecla `V` ou botão na aba JOGO. **Ligar no estande.** |
 | `jogo/servidor.py` + `web/` | **Versão atual.** Seleção de lutador + as **três rodadas** no navegador (YOLO-Pose no Python, interface em HTML/Canvas). **Já rodou com webcam real e duas pessoas** (25/11): é de onde saem os 8,5–9,4 FPS e a captura `banner/figuras/figura2.png`. O que ainda não foi testado com gente é o que mudou depois: Faroeste, Polichinelo, tutorial e os 14 lutadores. |
 | `jogo/jogo_prototipo.py` | Versão OpenCV, mantida como plano de retorno. Mesma lógica de semelhança e mesma máquina de estados. |
 | `banner/Banner_Cabo_de_Guerra_Neural_v1.pdf` | Primeira versão. Faltam nomes, e-mails, a Figura 2 real e o texto final de Resultados. |
@@ -412,6 +414,61 @@ de ser **4500** — ao custo de 1,5 s a mais por visitante, num orcamento de
 2 min.
 
 `lactea` e `vini` nao tem bordao (404 tratado: ficam mudos).
+
+**Playlist de tres faixas e modo TV (30/11, tarde).**
+
+**A musica virou playlist:** `tema.mp4` (Cool Jam) -> `cool_jam_2.mp4` ->
+`street_fighter.mp4` -> volta para a primeira. Os dois arquivos novos foram
+renomeados para nomes sem espaco nem parentese; `tema.mp4` ficou com o nome
+antigo de proposito, porque ja esta na maquina de quem montou o estande.
+
+- **O laco e da PLAYLIST, nao da faixa.** `loop` fica `false` em todas, e quem
+  encadeia e o evento `ended` do proprio `<audio>` - pela mesma razao que tirou
+  o laco do Howler em 28/11: em modo HTML5 o Howler marca o fim com um
+  `setTimeout` da duracao da faixa, e temporizador de 5 min erra se a aba for
+  congelada.
+- **Faixa que faltar e saltada** (`onloaderror` marca `ok = false`). Faltando
+  todas, o jogo roda inteiro sem musica. Nenhum dos tres esta no git.
+- Botao **PROXIMA FAIXA** e o nome da faixa da vez na aba AUDIO.
+- **Medido no navegador:** 1 -> 2 -> 3 -> 1, sempre com exatamente uma faixa
+  tocando e a anterior zerada; o abafamento do bordao leva as tres de 0,45
+  para 0,099 e volta.
+
+**Defeito encontrado e corrigido no caminho - a fila travada do Howler.**
+Trocar de faixa e mexer no volume no MESMO instante perdia a mudanca de
+volume. O Howler liga `_playLock` enquanto a promessa de `node.play()` nao
+resolve; um `volume()` ou `fade()` pedido nessa janela vai para `_queue` com
+`event: 'volume'`, e essa fila so anda quando chega um evento do mesmo tipo -
+que nunca chega, porque foi o pedido que ficou na fila. **Medido:** apertar M
+junto da troca pausava a musica mas deixava o volume em 0,45, e ele voltava
+alto no desmudo. Agora todo acesso passa por `comHowl()`, que adia 30 ms
+enquanto estiver travado. **Medido depois:** no mesmo tique o volume ainda e
+0,45 com `_playLock` ligado; 500 ms depois as tres estao em 0 e pausadas.
+
+**Modo TV (tecla `V`, botao no topo da aba JOGO, gravado no localStorage).**
+
+**O CSS nao tem como saber que a tela e uma TV:** uma TV de 1080p e um monitor
+de 1080p sao identicos para o navegador. O que muda e a distancia de quem le,
+e distancia nenhuma `@media` mede. Por isso e interruptor, nao automatico.
+
+- Todo o layout ja esta em `vmin` e numa tela 16:9 `vmin` e a altura, entao a
+  tela inteira escala junto com o monitor. O que nao escala com a distancia e
+  a **densidade do texto**. O modo TV aumenta so o que e texto para ler
+  (`--tve: 1.42`) e deixa o layout onde esta.
+- **O tutorial cresceu para todos**, nao so no modo TV: era a queixa
+  (`#tut-texto` 2 -> 2,3vmin, titulo 4 -> 4,4vmin, caixa 76 -> 86vmin, com
+  `max-height: 92vh` e rolagem). No modo TV vai a 35 px de corpo e 96vmin de
+  caixa.
+- **A arena da selecao e `1fr`:** tudo que cresce em volta come dela. Medido a
+  1920x1080, folga entre o painel do lutador e a arena: **+32 px** no normal,
+  **-30 px** no modo TV com o quadro em 32vh (painel saindo), **+19 px** com o
+  quadro em 30vh e o espacamento da dica apertado. So encolher o quadro nao
+  bastava.
+- As linhas de **teclado e controle** da dica (`.dica-op`) ficam no tamanho
+  normal: quem le o gesto esta a 2,5 m jogando, quem le as teclas esta no
+  notebook operando. E e essa diferenca que devolve altura para a arena.
+- **Conferido** a 1920x1080, nas duas telas: nada estoura, os chips das
+  rodadas cabem e o `#teclas` continua abaixo deles.
 
 **Alavanca do antebraco, controle de Xbox e contagem no VS (30/11).**
 

@@ -27,7 +27,7 @@ jogo/mlp_poses_sintetico.joblib
 # Rode ferramentas/preparar_lutadores.py para gerar o que a web usa.
 arte-original/
 
-# A musica tema e uma faixa comercial (trilha de The King of Fighters '97, SNK).
+# As TRES faixas da playlist sao comerciais (KOF '97 e Street Fighter II).
 # O repositorio e PUBLICO por obrigacao da AGPL da Ultralytics, e subir um rip
 # de trilha comercial para um repositorio publico e redistribuir obra de
 # terceiro. O jogo le o arquivo se ele existir e segue sem musica se nao

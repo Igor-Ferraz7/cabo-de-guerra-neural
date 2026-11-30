@@ -297,13 +297,26 @@ function pintarSom() {
   $('#cfg-vol-musica-v').textContent = `${mus.value}%`;
   $('#cfg-vol-efeitos-v').textContent = `${ef.value}%`;
 
+  /* nome da faixa da vez: a playlist tem tres e quem opera o estande precisa
+     saber qual esta no ar para decidir se pula */
+  const nf = $('#cfg-faixa-nome');
+  if (nf) {
+    nf.textContent = s.faixaNome
+      ? `${s.faixaN()}/${s.faixasTotal()} \u00b7 ${s.faixaNome() || '-'}`
+      : '';
+  }
+
   let t, falta = false;
   if (s.mudo) t = 'Mudo. Nada toca.';
   else if (!s.musicaExiste()) {
-    t = 'Nao achei web/musica/tema.mp4. O jogo roda inteiro, so sem musica.';
+    t = 'Nao achei nenhum arquivo em web/musica/. O jogo roda inteiro, so sem musica.';
     falta = true;
-  } else if (s.musicaTocando()) t = 'Musica tocando em laco.';
-  else {
+  } else if (s.musicaTocando()) {
+    const n = s.faixasQuantas ? s.faixasQuantas() : 0;
+    const tot = s.faixasTotal ? s.faixasTotal() : 0;
+    t = `Tocando "${s.faixaNome()}" - playlist de ${n} faixa${n === 1 ? '' : 's'}`
+      + (n < tot ? ` (${tot - n} nao esta no disco)` : ' em laco') + '.';
+  } else {
     t = 'Esperando uma tecla ou um clique: o navegador nao libera som antes disso.';
     falta = true;
   }
@@ -314,6 +327,11 @@ function pintarSom() {
 $('#cfg-mudo').addEventListener('click', () => {
   const s = som();
   if (s) { s.alternarMudo(); s.musicaLigar(); }
+  pintarSom();
+});
+$('#cfg-proxima').addEventListener('click', () => {
+  const s = som();
+  if (s) { s.proximaFaixa(); s.musicaLigar(); }
   pintarSom();
 });
 $('#cfg-vol-musica').addEventListener('input', (e) => {
@@ -389,6 +407,29 @@ let latEnviadaEm = 0;
 let zoomDigital = 1;              // 1 = sem zoom
 let modoEnq = 'preencher';        // 'preencher' (cover) ou 'inteiro' (contain)
 
+/* ------------------------------------------------------------------ modo TV
+   O workshop e numa TV e o navegador nao tem como saber disso: uma TV de
+   1080p e um monitor de 1080p sao a mesma tela para o CSS, e o que muda e a
+   distancia de quem le. Nenhuma media query mede distancia. Por isso o modo e
+   interruptor (tecla V ou o botao na aba JOGO) e fica GRAVADO - o estande nao
+   pode ter de ligar de novo a cada recarregamento da pagina.
+   A classe entra no <html> enquanto este script roda, ou seja antes do
+   primeiro quadro desenhado: nao ha um instante de texto pequeno. */
+let modoTV = ler('tv') === '1';
+
+function aplicarTV() {
+  document.documentElement.classList.toggle('tv', modoTV);
+}
+
+function alternarTV(v) {
+  modoTV = (v === undefined) ? !modoTV : v;
+  guardar('tv', modoTV ? '1' : '0');
+  aplicarTV();
+  pintarModos();
+}
+
+aplicarTV();
+
 function pintarModos() {
   $('#m-ensaio').classList.toggle('escondido', !modoSolo);
   $('#m-pausa').classList.toggle('escondido', !modoPausa);
@@ -396,7 +437,8 @@ function pintarModos() {
   $('#cfg-registrar').classList.toggle('gravando', gravando);
   $('#cfg-registrar').querySelector('.marca').textContent = gravando ? 'GRAVANDO' : '';
   for (const [sel, lig] of [['#cfg-solo', modoSolo], ['#cfg-pausa', modoPausa],
-                            ['#cfg-tutorial', tutorialLigado]]) {
+                            ['#cfg-tutorial', tutorialLigado],
+                            ['#cfg-tv', modoTV]]) {
     const b = $(sel);
     b.classList.toggle('ligado', lig);
     b.querySelector('.marca').textContent = lig ? 'LIGADO' : '';
@@ -434,6 +476,7 @@ function alternarRegistro(v) {
 
 $('#cfg-registrar').addEventListener('click', () => alternarRegistro());
 $('#cfg-tutorial').addEventListener('click', () => alternarTutorial());
+$('#cfg-tv').addEventListener('click', () => alternarTV());
 $('#cfg-solo').addEventListener('click', () => alternarSolo());
 $('#cfg-pausa').addEventListener('click', () => alternarPausa());
 pintarModos();
@@ -1268,6 +1311,7 @@ document.addEventListener('keydown', (e) => {
   if (k === 'p') { alternarPausa(); return; }
   if (k === 'l') { alternarRegistro(); return; }
   if (k === 'i') { alternarTutorial(); return; }
+  if (k === 'v') { alternarTV(); return; }      // texto grande, para a TV
 
   /* Pular rodada: ferramenta de TESTE, para conferir animacao sem ter de
      jogar a partida inteira com duas pessoas.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cabo de Guerra Neural</title>
-<link rel="stylesheet" href="estilo.css?v=7">
+<link rel="stylesheet" href="estilo.css?v=8">
 </head>
 <body class="selecionando">
 
@@ -113,11 +113,14 @@
     <b>Abra</b> o antebra&ccedil;o para o pr&oacute;ximo &middot;
     <b>des&ccedil;a</b> na dire&ccedil;&atilde;o do corpo para o anterior &middot;
     levante <b>as duas m&atilde;os</b> e segure para confirmar.
+    <span class="dica-op">
     <br>No controle: <kbd>&#9664;</kbd><kbd>&#9654;</kbd> troca &middot;
     <kbd>A</kbd> confirma &middot; <kbd>B</kbd> desfaz &middot; <kbd>Start</kbd> sorteia
     <br>No teclado: <kbd>A</kbd><kbd>D</kbd><kbd>F</kbd> para o 1P &middot;
     <kbd>&larr;</kbd><kbd>&rarr;</kbd><kbd>Enter</kbd> para o 2P &middot;
-    <kbd>R</kbd> sorteia e come&ccedil;a &middot; <kbd>T</kbd> tela cheia
+    <kbd>R</kbd> sorteia e come&ccedil;a &middot; <kbd>V</kbd> modo TV &middot;
+    <kbd>T</kbd> tela cheia
+    </span>
   </p>
 
 </section>
@@ -253,12 +256,19 @@
           </div>
         </div>
 
+        <div id="cfg-faixa">
+          <button id="cfg-proxima" class="aj-b">PR&Oacute;XIMA FAIXA</button>
+          <span id="cfg-faixa-nome"></span>
+        </div>
+
         <p id="cfg-som-info"></p>
 
         <p class="cfg-pe">
-          A m&uacute;sica toca em la&ccedil;o na sele&ccedil;&atilde;o e na partida, sem reiniciar na troca
-          de tela. O navegador s&oacute; libera som depois da primeira tecla ou clique:
-          se nada sair, aperte uma tecla.
+          S&atilde;o <b>tr&ecirc;s faixas em sequ&ecirc;ncia, em la&ccedil;o</b> &mdash; Cool Jam, Cool Jam 2
+          e Guile Theme &mdash; e quando a terceira acaba volta para a primeira.
+          Tocam na sele&ccedil;&atilde;o e na partida sem reiniciar na troca de tela. O
+          navegador s&oacute; libera som depois da primeira tecla ou clique: se nada
+          sair, aperte uma tecla.
         </p>
         <p class="cfg-pe">
           <b>O sinal do Faroeste n&atilde;o tem som, de prop&oacute;sito.</b>
@@ -267,15 +277,32 @@
           e o barulho do sal&atilde;o deixaria a disputa injusta.
         </p>
         <p class="cfg-pe">
-          O arquivo da m&uacute;sica (<code>web/musica/tema.mp4</code>) &eacute; faixa comercial e
-          <b>n&atilde;o vai no reposit&oacute;rio</b>, que &eacute; p&uacute;blico. Sem o arquivo, o jogo roda
-          inteiro, s&oacute; sem m&uacute;sica.
+          Os arquivos (<code>web/musica/tema.mp4</code>,
+          <code>cool_jam_2.mp4</code> e <code>street_fighter.mp4</code>) s&atilde;o faixas
+          comerciais e <b>n&atilde;o v&atilde;o no reposit&oacute;rio</b>, que &eacute; p&uacute;blico. Faixa que
+          faltar &eacute; <b>saltada</b>; faltando todas, o jogo roda inteiro, s&oacute; sem
+          m&uacute;sica.
         </p>
       </div>
 
       <!-- ---------------------------------------------------- aba JOGO -->
       <div class="cfg-aba escondido" data-aba="jogo">
-      <h3 class="bangers">INSTRU&Ccedil;&Otilde;ES</h3>
+      <h3 class="bangers">TELA</h3>
+      <div id="cfg-telas">
+        <button id="cfg-tv" class="cam">
+          <span class="n">V</span>
+          <span class="rot">Modo TV &mdash; texto grande, para ler de longe</span>
+          <span class="marca"></span>
+        </button>
+      </div>
+      <p class="cfg-pe">
+        Ligue no estande. O navegador <b>n&atilde;o tem como saber</b> que a tela &eacute; uma
+        TV &mdash; uma TV de 1080p e um monitor de 1080p s&atilde;o a mesma coisa para ele,
+        e o que muda &eacute; a dist&acirc;ncia de quem l&ecirc;. Por isso &eacute; interruptor, e n&atilde;o
+        autom&aacute;tico. A escolha fica gravada neste navegador.
+      </p>
+
+      <h3 class="bangers" style="margin-top:2.2vmin">INSTRU&Ccedil;&Otilde;ES</h3>
       <div id="cfg-tut">
         <button id="cfg-tutorial" class="cam">
           <span class="n">I</span>
@@ -354,7 +381,7 @@
   </div>
 </section>
 
-<div id="teclas">ESPA&Ccedil;O recome&ccedil;a &middot; ESC sele&ccedil;&atilde;o &middot; 1 2 3 pulam de rodada &middot; N pr&oacute;xima &middot; 0 K.O. &middot; E ensaio sozinho &middot; P pausa &middot; M som &middot; C configura&ccedil;&atilde;o &middot; T tela cheia</div>
+<div id="teclas">ESPA&Ccedil;O recome&ccedil;a &middot; ESC sele&ccedil;&atilde;o &middot; 1 2 3 pulam de rodada &middot; N pr&oacute;xima &middot; 0 K.O. &middot; E ensaio sozinho &middot; P pausa &middot; M som &middot; V modo TV &middot; C configura&ccedil;&atilde;o &middot; T tela cheia</div>
 
 <!-- GSAP e Howler sao LOCAIS (web/vendor/): a feira pode nao ter internet.
      Scripts classicos rodam antes dos modulos, entao `gsap` e `Howl` ja
@@ -362,7 +389,7 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/howler.min.js"></script>
-<script src="app.js?v=9"></script>
-<script type="module" src="fx/index.js?v=3"></script>
+<script src="app.js?v=10"></script>
+<script type="module" src="fx/index.js?v=4"></script>
 </body>
 </html>

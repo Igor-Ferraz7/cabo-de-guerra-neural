@@ -8,11 +8,20 @@
  * rapido que a imagem. Som ali mudaria o que esta sendo medido, e o barulho do
  * salao deixaria a disputa injusta.
  *
- * ------------------------------------------------------------------ a musica
+ * --------------------------------------------------------------- a playlist
  *
- * `musica/tema.mp4` toca em laco na selecao E na partida, sem cortar na troca
- * de tela - sao a mesma pagina, e reiniciar a faixa a cada partida daria um
- * pulo audivel a cada visitante.
+ * TRES faixas em sequencia, em laco: Cool Jam -> Cool Jam 2 -> Guile Theme ->
+ * Cool Jam -> ... Tocam na selecao E na partida, sem cortar na troca de tela
+ * (sao a mesma pagina) e sem reiniciar a cada visitante.
+ *
+ * O laco e da PLAYLIST, nao da faixa: `loop` fica FALSE em todas, e quem
+ * encadeia e o evento `ended` do proprio elemento <audio>.
+ *
+ * Por que o evento do elemento e nao o `onend` do Howler: em modo HTML5 o
+ * Howler marca o fim com um `setTimeout` da duracao da faixa. Temporizador de
+ * 5 min erra se a aba for congelada, e a feira passa a manha com a tela
+ * ligada - a mesma razao pela qual o laco da faixa unica tambem saiu do
+ * Howler. O `ended` e o navegador contando, nao nos.
  *
  * `html5: true` de proposito, por dois motivos:
  *   1. o arquivo e um .mp4 com faixa de VIDEO dentro. O caminho WebAudio
@@ -21,9 +30,10 @@
  *   2. sao 6,5 MB. Em WebAudio isso vira PCM descomprimido na memoria; em
  *      HTML5 o navegador transmite do disco.
  *
- * O arquivo NAO esta no git (e trilha comercial, e o repositorio e publico -
- * ver .gitignore). Se ele faltar, `onloaderror` apaga a musica e o resto do
- * jogo continua inteiro. Nada aqui pode quebrar o jogo por falta de um MP4.
+ * Os arquivos NAO estao no git (sao trilha comercial, e o repositorio e
+ * publico - ver .gitignore). Faixa que nao carregar e marcada e SALTADA; se
+ * nenhuma carregar, o jogo roda inteiro sem musica. Nada aqui pode quebrar o
+ * jogo por falta de um MP4.
  *
  * ---------------------------------------------------------- dois volumes
  *
@@ -35,13 +45,21 @@
  */
 
 const ARQUIVOS = ['tic', 'whoosh', 'impacto', 'carga', 'trava', 'cartaz', 'ponto', 'ko'];
-const MUSICA = 'musica/tema.mp4';
+/* A ordem e a da playlist. `tema.mp4` continua com o nome antigo de proposito:
+   ele ja esta na maquina de quem montou o estande, e renomear obrigaria a
+   copiar a pasta inteira de novo. */
+const FAIXAS = [
+  { src: 'musica/tema.mp4',           nome: 'Cool Jam' },
+  { src: 'musica/cool_jam_2.mp4',     nome: 'Cool Jam 2 (Iori)' },
+  { src: 'musica/street_fighter.mp4', nome: 'Guile Theme' },
+];
 const CHAVE = 'cgn_som';
 
 const bancos = {};
 let vivos = {};                 // id da voz em curso, por som (para o fade da carga)
-let musica = null;
-let temMusica = false;          // false se o arquivo nao existir no disco
+let lista = [];                 // [{ src, nome, h, ok }] - a playlist montada
+let atual = 0;                  // indice da faixa da vez
+let temMusica = false;          // false se NENHUM dos arquivos existir no disco
 
 /* ---- bordoes dos lutadores (sons/bordoes/<id>.mp3, fora do git) ---- */
 const MAX_BORDAO_MS = 4000;
@@ -80,6 +98,47 @@ function calar(fala, fadeMs) {
   if (!falando.length) SOM.musicaVoltar();         // ninguem falando: musica volta
 }
 
+function faixa() { return lista[atual] || null; }
+
+/* ------------------------------------------- a fila travada do Howler
+   MEDIDO (30/11, no navegador): mudar de faixa e mexer no volume no MESMO
+   instante perdia a mudanca de volume. O caminho: em modo HTML5, `node.play()`
+   devolve uma promessa e o Howler liga `_playLock` enquanto ela nao resolve;
+   um `volume()` ou `fade()` pedido nessa janela nao e aplicado, vai para
+   `_queue` com `event: 'volume'` - e essa fila so ANDA quando chega um evento
+   do mesmo tipo, que nunca chega porque foi exatamente o pedido que ficou na
+   fila. O sintoma era: apertar M junto da troca de faixa pausava a musica (o
+   `pause` tambem fica na fila, mas o navegador ja parou o elemento) e o volume
+   continuava no valor antigo, voltando ALTO no desmudo.
+
+   Nao da para contornar escrevendo em `node.volume` direto: o Howler
+   sobrescreveria na chamada seguinte, com o `_volume` dele, que estaria
+   errado. Entao: se estiver travado, tenta de novo no quadro seguinte. A
+   promessa de um `<audio>` local resolve em milissegundos; as 20 tentativas de
+   30 ms existem para o caso patologico, nao para o normal. */
+function comHowl(h, fn, tentativas = 20) {
+  if (!h) return;
+  if (h._playLock && tentativas > 0) {
+    setTimeout(() => comHowl(h, fn, tentativas - 1), 30);
+    return;
+  }
+  fn(h);
+}
+
+function tocaveis() { return lista.filter((f) => f.ok); }
+
+/* Encadeia a proxima faixa no evento do proprio <audio>. O no e o mesmo
+   durante a vida do Howl e `onplay` dispara a cada play, entao a marca no
+   dataset impede empilhar um ouvinte por tecla apertada. */
+function ligarFim(f) {
+  const no = f.h && f.h._sounds[0] && f.h._sounds[0]._node;
+  if (!no) return;
+  no.loop = false;                                 // o laco e da playlist
+  if (no.dataset.cgnFim === '1') return;
+  no.dataset.cgnFim = '1';
+  no.addEventListener('ended', () => { if (faixa() === f) SOM.proximaFaixa(); });
+}
+
 export const SOM = {
   mudo: false,
   volEfeitos: 0.6,
@@ -100,21 +159,22 @@ export const SOM = {
       bancos[id] = new Howl({ src: [`sons/${id}.wav`], preload: true, html5: false });
     });
 
-    musica = new Howl({
-      src: [MUSICA], format: ['mp4'], html5: true, loop: true, preload: true,
-      volume: this.mudo ? 0 : this.volMusica,
-      onloaderror: () => { temMusica = false; },
-      onplayerror: () => { /* bloqueio de autoplay: o desbloqueio tenta de novo */ },
-      /* `loop: true` no Howl, em modo HTML5, e feito por um TEMPORIZADOR do
-         Howler, nao pelo elemento <audio> - ele deixa `node.loop` em false.
-         Temporizador de 5 min erra se a aba for congelada, e a feira passa
-         horas com a tela ligada. Ligar o laco no proprio elemento manda o
-         navegador fazer isso, que e o caminho que nao depende de nada nosso. */
-      onplay: () => {
-        const no = musica && musica._sounds[0] && musica._sounds[0]._node;
-        if (no) no.loop = true;
-      },
+    lista = FAIXAS.map((d) => {
+      const f = { src: d.src, nome: d.nome, ok: true, h: null };
+      f.h = new Howl({
+        src: [d.src], format: ['mp4'], html5: true, loop: false, preload: true,
+        volume: this.mudo ? 0 : this.volMusica,
+        onloaderror: () => {
+          f.ok = false;
+          if (!tocaveis().length) temMusica = false;
+          else if (faixa() === f) SOM.proximaFaixa();   // era a da vez: salta
+        },
+        onplayerror: () => { /* bloqueio de autoplay: o desbloqueio tenta de novo */ },
+        onplay: () => ligarFim(f),
+      });
+      return f;
     });
+    atual = 0;
     temMusica = true;
 
     Howler.volume(1);            // ver o comentario do cabecalho: fica fixo
@@ -151,18 +211,46 @@ export const SOM = {
 
   musicaExiste() { return temMusica; },
 
-  musicaTocando() { return !!(musica && musica.playing()); },
+  musicaTocando() { const f = faixa(); return !!(f && f.h && f.h.playing()); },
+
+  /* nome da faixa da vez e quantas existem no disco - o painel mostra isso */
+  faixaNome() { const f = faixa(); return f ? f.nome : ''; },
+  faixaN()    { return atual + 1; },
+  faixasQuantas() { return tocaveis().length; },
+  faixasTotal()   { return lista.length; },
 
   musicaLigar() {
-    if (!musica || !temMusica || this.mudo) return;
-    if (!musica.playing()) musica.play();
+    const f = faixa();
+    if (!f || !f.ok || !temMusica || this.mudo) return;
+    if (!f.h.playing()) f.h.play();
   },
 
-  musicaParar() { if (musica) musica.pause(); },
+  musicaParar() { const f = faixa(); if (f && f.h) f.h.pause(); },
+
+  /* Passa para a faixa seguinte que exista e toca. Chamada pelo `ended` da
+     faixa e pelo botao do painel. Faixa que nao carregou e saltada; se
+     nenhuma carregou, nao faz nada. */
+  proximaFaixa() {
+    if (!lista.length) return;
+    if (!tocaveis().length) { temMusica = false; return; }
+    const antes = faixa();
+    if (antes && antes.h) antes.h.stop();
+    let n = atual;
+    for (let k = 0; k < lista.length; k++) {
+      n = (n + 1) % lista.length;
+      if (lista[n].ok) break;
+    }
+    atual = n;
+    this.musicaLigar();
+  },
+
+  /* O volume vai em TODAS as faixas, nao so na que toca: a seguinte ja comeca
+     no nivel certo, inclusive se a troca cair no meio de um bordao. */
+  volumeMusica(v) { lista.forEach((f) => comHowl(f.h, (h) => h.volume(v))); },
 
   ajustarMusica(v) {
     this.volMusica = Math.max(0, Math.min(1, v));
-    if (musica) musica.volume(this.mudo ? 0 : this.volMusica);
+    this.volumeMusica(this.mudo ? 0 : this.volMusica);
     this.gravar();
   },
 
@@ -259,21 +347,26 @@ export const SOM = {
   musicaAbaixar() {
     if (!this.musicaTocando() || this.mudo) return;
     const alvo = Math.min(this.volMusica * ABAIXA_MUSICA, TETO_FALANDO);
-    musica.fade(musica.volume(), alvo, 150);
+    const f = faixa();
+    comHowl(f.h, (h) => h.fade(h.volume(), alvo, 150));
+    lista.forEach((o) => { if (o !== f) comHowl(o.h, (h) => h.volume(alvo)); });
   },
 
   musicaVoltar() {
-    if (this.musicaTocando() && !this.mudo) musica.fade(musica.volume(), this.volMusica, 400);
+    if (this.mudo) return;
+    const f = faixa();
+    const alvo = this.volMusica;
+    if (f && f.h) comHowl(f.h, (h) => { if (h.playing()) h.fade(h.volume(), alvo, 400); });
+    lista.forEach((o) => { if (o !== f) comHowl(o.h, (h) => h.volume(alvo)); });
   },
 
   /* ------------------------------------------------------------- mudo */
 
   alternarMudo() {
     this.mudo = !this.mudo;
-    if (musica) {
-      musica.volume(this.mudo ? 0 : this.volMusica);
-      if (this.mudo) musica.pause(); else this.musicaLigar();
-    }
+    this.volumeMusica(this.mudo ? 0 : this.volMusica);
+    if (this.mudo) lista.forEach((f) => comHowl(f.h, (h) => h.pause()));
+    else this.musicaLigar();
     if (this.mudo) ARQUIVOS.forEach((id) => { if (bancos[id]) bancos[id].stop(); });
     if (this.mudo) this.pararBordao(0);
     this.gravar();
