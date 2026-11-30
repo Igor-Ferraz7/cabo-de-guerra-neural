@@ -472,6 +472,15 @@ fita ficava `position: static` e escorria para o topo do painel em vez de
 centrada. Nao dava erro em lugar nenhum; apareceu perguntando ao navegador
 quais regras com `.fita` existiam de verdade na folha de estilo.
 
+**Segundo defeito, este meu e mais grave:** as nove camadas de efeito
+(`fx-ant`, `fx-sil`, `fx-faixa`...) eram criadas DENTRO do `if (!camada)` do
+`preparar()`. Com o `cortes.js` criando a `.fx-camada` antes, o `if` deixou de
+entrar e nenhuma delas nascia - a troca, a revelacao e a trava ficavam mudas,
+com o GSAP enchendo o console de `target null not found`. Agora sao criadas
+**por falta**, uma a uma, o que nao depende de quem chegou primeiro.
+(Os outros avisos `GSAP target not found` sao ANTERIORES a isto: conferidos no
+commit `4cbff17`, com o mesmo numero deles.)
+
 **O estudio virou a folha de contato disto.** `estudio.html?folha=janela` e
 `?folha=janela&lado=1` montam os 16 lutadores no 1P e no 2P, com o corte
 medido, `jwn` e `jx` no rotulo e contorno vermelho em quem bateu no minimo. O

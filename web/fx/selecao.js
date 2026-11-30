@@ -31,25 +31,34 @@ export function preparar(el) {
     camada.className = 'fx-camada';
     quadro.insertBefore(camada, fig);
     camada.appendChild(fig);                 // .fig continua descendente de .quadro
-
-    const novo = (tag, classe) => {
-      const n = document.createElement(tag);
-      n.className = classe;
-      if (tag === 'img') n.alt = '';
-      return n;
-    };
-    camada.append(
-      novo('img', 'fx-ant'),        // retrato anterior
-      novo('img', 'fx-cinza'),      // o mesmo retrato dessaturado
-      novo('div', 'fx-hachura'),    // linhas diagonais por cima do cinza
-      novo('div', 'fx-mancha'),     // borrao denso atras do carimbo
-      novo('div', 'fx-impacto'),    // respingo preto no golpe da trava
-      novo('div', 'fx-faixa'),      // pincelada que varre o quadro
-      novo('img', 'fx-sil'),        // silhueta branca chapada
-      novo('canvas', 'fx-faiscas'), // faiscas da carga
-      novo('div', 'fx-branco'),     // flash de tela cheia
-    );
   }
+
+  /* As camadas sao criadas POR FALTA, uma a uma, e nao dentro do `if` acima.
+     Motivo medido em 30/11: o `fx/cortes.js` (janela adaptativa) passou a
+     criar a `.fx-camada` ainda no carregamento, para recortar a figura. Preso
+     ao `if`, o bloco deixou de rodar e NENHUMA das nove camadas nascia - a
+     troca, a revelacao e a trava ficavam mudas e o GSAP enchia o console de
+     "target null not found". Criar por falta nao depende de quem chegou
+     primeiro. */
+  const novo = (tag, classe) => {
+    const n = document.createElement(tag);
+    n.className = classe;
+    if (tag === 'img') n.alt = '';
+    return n;
+  };
+  [
+    ['img', 'fx-ant'],         // retrato anterior
+    ['img', 'fx-cinza'],       // o mesmo retrato dessaturado
+    ['div', 'fx-hachura'],     // linhas diagonais por cima do cinza
+    ['div', 'fx-mancha'],      // borrao denso atras do carimbo
+    ['div', 'fx-impacto'],     // respingo preto no golpe da trava
+    ['div', 'fx-faixa'],       // pincelada que varre o quadro
+    ['img', 'fx-sil'],         // silhueta branca chapada
+    ['canvas', 'fx-faiscas'],  // faiscas da carga
+    ['div', 'fx-branco'],      // flash de tela cheia
+  ].forEach(([tag, classe]) => {
+    if (!camada.querySelector('.' + classe)) camada.append(novo(tag, classe));
+  });
   const pega = (c) => camada.querySelector('.' + c);
   return {
     el, quadro, camada, fig,
