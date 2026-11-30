@@ -341,6 +341,14 @@ faroeste → espelho → polichinelo → `fim`; `ko` com lado 0 e 1 da corda −
 | poses do gerador (`bot.py --classificador`, ruido 6°) | 100% | **0%** |
 | falso positivo a mais de 25° de qualquer pose, conf ≥ 0,85 | 38% | 0% |
 | `dados/poses/gabriel.jsonl` (5.793 quadros, 1 pessoa) | — | 98,8% |
+
+**Esta tabela e do modelo ANTERIOR** (56 KB). O Gabriel retreinou em 29/11 com
+duas pessoas (54 KB) e tirou o numero que faltava, o de **pessoa de fora**:
+Emanuela de fora **96,2%** (regra 67,6%), Gabriel de fora **72,3%** (regra
+38,0%) — a MLP ganha da regra nos dois sentidos. Nos dados de treino do
+modelo novo: 99,6% (emanuela) e 98,0% (gabriel), que continuam sendo numeros
+de treino e nao de generalizacao.
+
 | saque, em pessoa de verdade (medido pelo Gabriel) | **12%** | — |
 
 **Os 0% nao significam que a MLP esta quebrada.** Nos bonecos ela responde
@@ -364,6 +372,10 @@ Duas consequencias praticas:
    medida em **12% do saque** numa pessoa de verdade: cair nela na feira e
    pior que falhar alto. **Conferir na montagem de segunda que o aviso
    `[aviso] MLP nao carregou` NAO aparece ao subir o servidor.**
+   Aconteceu **duas vezes**: a instalacao de 28/11 nao chegou ao disco, e so
+   em 30/11 de manha, instalando pelo terminal, o aviso parou de sair. O
+   aviso aparece **quando o navegador conecta**, nao quando o servidor sobe —
+   e por isso que ele passa despercebido. Confira com a pagina ja aberta.
 
 **O que continua sem medida:** a MLP numa pessoa que nao gravou. Os 98,8% sao
 sobre os dados do proprio treino e nao podem ser apresentados como
