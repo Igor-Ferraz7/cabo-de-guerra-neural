@@ -215,15 +215,56 @@ funciona inteiro sem ela, porque o `app.js` só avisa o que aconteceu
 | `M` | liga e desliga o som (música **e** efeitos) |
 | `C` | abre a configuração, onde fica a aba **ÁUDIO** |
 
+## Como se escolhe o lutador
+
+### Pelo corpo: a alavanca do antebraço
+
+O braço vira uma alavanca de fliperama. **O braço fica parado na horizontal**,
+apontando para fora, e só o **antebraço** gira em volta do cotovelo:
+
+| antebraço | o que faz |
+|---|---|
+| **em pé** | neutro — é daqui que a alavanca dispara |
+| **aberto para fora** (o mais perto de 180° que der) | próximo lutador à direita |
+| **descido na direção do corpo** | próximo à esquerda |
+
+Depois de disparar, **volte ao neutro** para trocar de novo. Segurando a
+alavanca no canto ela repete sozinha, mas só depois de 600 ms — assim um
+movimento único não vira dois lutadores.
+
+Vale **qualquer um dos braços**. Confirmar continua sendo **as duas mãos
+acima do ombro**, seguradas.
+
+> Repare que a postura armada já deixa a mão acima do ombro. Armar os **dois**
+> braços ao mesmo tempo começa a barra de confirmação — para dirigir, use um
+> braço só.
+
+### Pelo controle de Xbox
+
+Ligue o controle e **aperte qualquer botão nele**: o navegador só o enxerga
+depois disso.
+
+| | na seleção | na partida |
+|---|---|---|
+| D-pad ou analógico | troca de lutador | — |
+| **A** | confirma | — |
+| **B** | desfaz | volta para a seleção |
+| **Start** | trava os dois e começa | recomeça |
+| **Back** | — | volta para a seleção |
+| **Y** | abre a configuração | — |
+
+Com **dois controles**, o primeiro é o 1P e o segundo é o 2P. Com **um só**,
+ele comanda quem ainda não travou — dá para rodar o estande com um controle.
+
 ### Bordões dos lutadores
 
 Cada lutador fala ao ser **travado**, e a música abaixa enquanto ele fala.
 Fala **um de cada vez**: o face a face não dispara bordão nenhum.
 
-Depois que o 2P trava, o jogo **espera 3 s** antes de entrar no Versus, para a
-fala dele aparecer. O número é `T_ESPERA_2P`, no topo de `web/app.js`. Os
-arquivos têm 4 s, então o finalzinho toca por cima da vinheta; para a fala
-acabar antes do Versus, ponha **4500** — custa 1,5 s a mais por visitante.
+Depois que o 2P trava, o jogo **espera 5 s** antes de entrar no Versus, com
+contagem regressiva abaixo do VS. Como os arquivos têm 4 s e a fala começa
+250 ms depois da trava, ela termina inteira antes do Versus. O número é
+`T_ESPERA_2P`, no topo de `web/app.js`.
 
 `lactea` e `vini` ainda não têm arquivo de bordão: ficam mudos, sem quebrar
 nada.

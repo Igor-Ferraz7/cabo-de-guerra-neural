@@ -413,6 +413,93 @@ de ser **4500** — ao custo de 1,5 s a mais por visitante, num orcamento de
 
 `lactea` e `vini` nao tem bordao (404 tratado: ficam mudos).
 
+**Alavanca do antebraco, controle de Xbox e contagem no VS (30/11).**
+
+**A espera do 2P foi de 3 s para 5 s, com contagem regressiva abaixo do VS.**
+Agora a fala do 2P (que acaba em 4,25 s) termina **antes** do Versus, que era
+a intencao desde o inicio. A contagem usa `Math.ceil`: mostra 5 no instante
+zero e 1 no ultimo segundo, como cronometro; com `floor` apareceria um "0"
+antes de sair. Sai da tela em `entrarNoVersus()`, em `destravar()` e em
+`voltarParaSelecao()` — tres saidas, porque quem desiste no meio da contagem
+nao pode deixar um numero preso na tela.
+
+**O gesto de trocar de lutador mudou: virou uma alavanca de fliperama.** O
+braco (ombro -> cotovelo) fica parado na horizontal e so o **antebraco**
+(cotovelo -> pulso) gira em volta do cotovelo:
+
+| antebraco | o que faz |
+|---|---|
+| em pe (~90 graus) | NEUTRO — arma a alavanca |
+| aberto para fora (~0) | proximo lutador a direita |
+| descido na direcao do corpo (~-90) | proximo a esquerda |
+
+- **Mede angulo, nao altura da mao.** Altura depende da distancia a camera e
+  do tamanho da pessoa; angulo entre dois ossos nao depende de nenhum dos
+  dois — a mesma razao pela qual a semelhanca do Espelho compara angulos.
+- **Converte para pixel antes de medir.** Os pontos viajam normalizados 0-1 e
+  um quadro 16:9 achata o eixo y; medir angulo ali daria um "horizontal" que
+  nao e horizontal.
+- **O angulo e medido no referencial "para fora"** (`Math.sign(bx)`), entao a
+  conta e identica nos dois bracos, sem espelhar nada. **Medido** com
+  esqueletos sinteticos: braco esquerdo e direito dao a mesma zona para o
+  mesmo gesto.
+- **As tres faixas nao se encostam:** sobram ~30 graus de **zona morta** entre
+  cada par. Na primeira versao elas ficaram quase coladas (10 graus entre
+  direita e esquerda) e o antebraco parado perto da fronteira pulava de zona
+  a cada quadro — a 9 FPS isso e um lutador trocando sozinho.
+- **Rearme:** depois de disparar, so dispara de novo passando pelo neutro.
+  Segurando no canto, repete — a primeira repeticao so depois de 600 ms
+  (`T_SEGURA`), para um movimento unico nao virar dois. A repeticao fica
+  **presa ao lado que disparou** (`ladoAtivo`): sem isso um tremor atravessando
+  a zona morta faria a selecao ir e voltar sozinha.
+- **Medido** (funcao real extraida do `app.js` servido): 90/70 graus = neutro,
+  0/-25 = direita, -90/-150 = esquerda, as fronteiras caem em zona morta;
+  braco inclinado 30 graus ainda vale, 50 graus nao; ponto sem confianca
+  devolve `null`.
+
+**Cuidado que sobrou:** confirmar continua sendo **as duas maos acima do
+ombro**, seguradas 1,2 s. Mas a postura armada ja poe a mao acima do ombro —
+entao **armar os DOIS bracos ao mesmo tempo comeca a barra de confirmacao**.
+Para dirigir, use um braco so. Se isso incomodar no ensaio, o lugar de mudar
+e `maoCima()`.
+
+**Controle de Xbox (Gamepad API).** Nao ha evento de botao: o navegador so
+entrega um retrato do controle quando se pede. A leitura acontece **uma vez
+por quadro**, junto com o resto, e a borda (soltou -> apertou) e deduzida
+comparando com o quadro anterior — sem isso, um toque de meio segundo a 60
+quadros viraria trinta travadas.
+
+| | selecao | partida |
+|---|---|---|
+| D-pad / analogico | troca de lutador | — |
+| A | confirma | — |
+| B | desfaz | volta para a selecao |
+| Start | trava os dois e comeca | recomeca |
+| Back | — | volta para a selecao |
+| Y | abre a configuracao | — |
+
+- **Dois controles = dois jogadores** (0 e o 1P, 1 e o 2P). Com **um so**, ele
+  comanda quem ainda nao travou — mesma regra do mouse, para o estande
+  funcionar se faltar o segundo controle.
+- Durante a contagem e o Versus nada responde, de proposito.
+- O navegador so enxerga o controle **depois de um botao apertado nele**:
+  antes disso `getGamepads()` vem vazio. Por isso nao ha aviso de "ligue o
+  controle" — nao da para distinguir desligado de ligado e nunca tocado.
+- **Medido** (funcao real extraida do `app.js` servido, com um controle
+  falso): um toque no D-pad = **um** passo; segurando, repete so depois de
+  600 ms e dai a cada 320 ms; `A` segurado trava **uma** vez; analogico
+  equivale ao D-pad; Start/Back fazem o certo em cada tela; na contagem,
+  nenhuma chamada.
+
+**O que NAO foi testado ao vivo:** nada disto passou por camera nem por um
+controle de verdade. E o `requestAnimationFrame` **nao roda** no navegador de
+teste (nem para um callback proprio), entao a contagem na tela e a leitura do
+controle dentro do laco nao foram vistas acontecendo — so a logica, exercitada
+fora do laco, e o elemento da contagem, conferido no lugar certo (5 px abaixo
+do VS, centrado, Bangers na cor de destaque). A pulsacao da contagem tambem
+nao da para ver ali: o navegador de teste roda com `prefers-reduced-motion` e
+o `estilo.css` desliga toda animacao nesse caso.
+
 **Cor das rodadas e contorno dos retratos (28/11).**
 
 - Os chips de rodada eram texto **preto sobre amarelo** na rodada ativa. De

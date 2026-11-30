@@ -993,3 +993,19 @@ body.selecionando::after {
   font-family: 'Bangers', Impact, sans-serif; font-weight: 400; font-size: 1.7vmin;
   color: var(--cy); border: 2px solid currentColor; padding: 0 0.4vmin;
 }
+
+/* contagem regressiva abaixo do VS, enquanto o bordao do 2P termina.
+   Mesma familia do VS (Bangers + .grito) para ler como parte do letreiro, e
+   nao como um aviso do sistema. O pulso por segundo vem do proprio texto
+   mudando: `conta` reinicia a cada troca de numero porque o elemento e
+   reescrito, entao nao precisa de temporizador para animar. */
+#conta-vs {
+  font-size: 7vmin; line-height: 1; text-align: center;
+  margin-top: 0.6vmin;
+  animation: contaPulsa 1s steps(6) infinite;
+}
+@keyframes contaPulsa {
+  0%   { transform: scale(1.25); }
+  40%  { transform: scale(1); }
+  100% { transform: scale(1); }
+}

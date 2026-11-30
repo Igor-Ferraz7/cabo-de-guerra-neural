@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cabo de Guerra Neural</title>
-<link rel="stylesheet" href="estilo.css?v=6">
+<link rel="stylesheet" href="estilo.css?v=7">
 </head>
 <body class="selecionando">
 
@@ -87,6 +87,8 @@
 
     <div class="meio">
       <div class="vsmark bangers grito">VS</div>
+      <!-- contagem regressiva ate o Versus, enquanto o bordao do 2P fala -->
+      <div id="conta-vs" class="bangers grito escondido"></div>
       <div class="vez" id="vez"></div>
     </div>
 
@@ -107,8 +109,12 @@
   <nav class="roster" id="roster"></nav>
 
   <p class="dica" id="dica-sel">
-    Levante <b>um bra&ccedil;o</b> para trocar de lutador &middot;
-    levante <b>os dois</b> e segure para confirmar.
+    Bra&ccedil;o parado <b>na horizontal</b>, antebra&ccedil;o <b>em p&eacute;</b>: isso &eacute; a alavanca.
+    <b>Abra</b> o antebra&ccedil;o para o pr&oacute;ximo &middot;
+    <b>des&ccedil;a</b> na dire&ccedil;&atilde;o do corpo para o anterior &middot;
+    levante <b>as duas m&atilde;os</b> e segure para confirmar.
+    <br>No controle: <kbd>&#9664;</kbd><kbd>&#9654;</kbd> troca &middot;
+    <kbd>A</kbd> confirma &middot; <kbd>B</kbd> desfaz &middot; <kbd>Start</kbd> sorteia
     <br>No teclado: <kbd>A</kbd><kbd>D</kbd><kbd>F</kbd> para o 1P &middot;
     <kbd>&larr;</kbd><kbd>&rarr;</kbd><kbd>Enter</kbd> para o 2P &middot;
     <kbd>R</kbd> sorteia e come&ccedil;a &middot; <kbd>T</kbd> tela cheia
@@ -356,7 +362,7 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/howler.min.js"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=9"></script>
 <script type="module" src="fx/index.js?v=3"></script>
 </body>
 </html>

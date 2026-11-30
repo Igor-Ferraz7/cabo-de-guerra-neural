@@ -74,15 +74,18 @@ const T_PRONTOS  = 2000;   // ms na tela "PRONTOS!" antes da partida
    Os arquivos de bordao tem 4 s (ver COMO_RODAR.md), e o bordao comeca 250 ms
    depois da trava, entao com 3 s ele ainda esta tocando quando a vinheta
    entra - e segue tocando por cima dela, que e melhor que ser cortado. Para a
-   fala terminar ANTES do Versus, este numero teria de ser 4500. */
-const T_ESPERA_2P = 3000;
+   fala terminar ANTES do Versus, este numero teria de ser 4500.
+   Em 30/11 subiu para 5000, com contagem regressiva na tela: assim a fala do
+   2P termina inteira (4,25 s) antes do Versus, e quem esta no estande ve
+   quanto falta em vez de olhar para uma tela parada. */
+const T_ESPERA_2P = 5000;
 
 const OSSOS = [[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],
                [11,13],[13,15],[12,14],[14,16]];
 
 // pontos COCO usados no controle por gesto
-const PULSO_E = 9,  OMBRO_E = 5;    // aparecem na ESQUERDA da tela (imagem espelhada)
-const PULSO_D = 10, OMBRO_D = 6;
+const PULSO_E = 9,  OMBRO_E = 5, COTOVELO_E = 7;  // aparecem na ESQUERDA da tela
+const PULSO_D = 10, OMBRO_D = 6, COTOVELO_D = 8;  // (a imagem e espelhada)
 
 // ------------------------------------------------------------- DOM
 const $ = (s) => document.querySelector(s);
@@ -94,6 +97,7 @@ const elSelecao = $('#selecao'), elPartida = $('#partida');
 const elNo = $('#no'), elTrilho = $('#trilho');
 let cordaAnt = null;            // para saber quando a corda andou
 const elVez = $('#vez'), elSelAviso = $('#sel-aviso'), roster = $('#roster');
+const elContaVs = $('#conta-vs');
 const elTitulo = $('#p-titulo'), elContagem = $('#p-contagem');
 const elRotulo = $('#p-rotulo'), elValor = $('#p-valor'), elDica = $('#p-dica');
 const elBlocoSem = $('#bloco-sem');
@@ -107,8 +111,10 @@ let espera2pEm = 0;             // instante em que o 2P travou (pausa do bordao)
 const durProntos = T_PRONTOS;   // o face a face nao fala mais: duracao fixa
 
 const P = [
-  { cur: 0, travado: false, conf: 0, ultimoMov: 0, paradoEm: 0, revelado: false },
-  { cur: 7, travado: false, conf: 0, ultimoMov: 0, paradoEm: 0, revelado: false },
+  { cur: 0, travado: false, conf: 0, ultimoMov: 0, paradoEm: 0, revelado: false,
+    armado: true, repetiu: false, ladoAtivo: null },
+  { cur: 7, travado: false, conf: 0, ultimoMov: 0, paradoEm: 0, revelado: false,
+    armado: true, repetiu: false, ladoAtivo: null },
 ];
 
 const captura = document.createElement('canvas');
@@ -730,12 +736,14 @@ function travar(p) {
        sozinho. Quem desistir (G / Backspace) nesta janela cancela, porque
        `destravar()` troca a tela e o laco so olha para 'espera2p'. */
     tela = 'espera2p'; espera2pEm = performance.now();
+    elContaVs.classList.remove('escondido');
   }
 }
 
 /* Fim da pausa: ai sim o face a face. */
 function entrarNoVersus() {
   tela = 'prontos'; prontosEm = performance.now();
+  elContaVs.classList.add('escondido');
   if (!window.FX) return;
   const ficha = (i) => {
     const f = LUTADORES[P[i].cur];
@@ -746,6 +754,7 @@ function entrarNoVersus() {
 function destravar(p) {
   if (!P[p].travado || tela === 'partida') return;
   P[p].travado = false; tela = 'selecao'; prontosEm = 0; espera2pEm = 0;
+  elContaVs.classList.add('escondido');        // desistiu no meio da contagem
   pintarLado(p, false); pintarRoster();
   if (window.FX) {
     window.FX.emit('sel:cancelar-vinheta', {});   // desfez enquanto ela corria
@@ -758,30 +767,201 @@ function maoCima(j, pulso, ombro) {
          j.kp[pulso][1] < j.kp[ombro][1];
 }
 
-/* controle por gesto: uma mao troca, as duas confirmam */
+/* ------------------------------------------------- a alavanca do antebraco
+ *
+ * O braco vira uma alavanca de fliperama. O BRACO (ombro -> cotovelo) fica
+ * parado na horizontal, apontando para fora do corpo, e so o ANTEBRACO
+ * (cotovelo -> pulso) gira em volta do cotovelo. Tres posicoes:
+ *
+ *   antebraco EM PE .......... NEUTRO, a alavanca arma
+ *   antebraco ABERTO (~180) .. proximo lutador a DIREITA
+ *   antebraco DESCIDO ........ proximo lutador a ESQUERDA
+ *     (descido = girado na direcao do corpo, o lado contrario do aberto)
+ *
+ * Por que medir ANGULO e nao altura da mao: altura depende de quao longe a
+ * pessoa esta da camera e do tamanho dela. Angulo entre dois ossos nao
+ * depende de nenhum dos dois - mesma razao pela qual a semelhanca do Espelho
+ * compara angulos.
+ *
+ * E por que converter para PIXEL antes de medir: os pontos viajam
+ * normalizados 0-1, e num quadro 16:9 isso achata o eixo y. Medir angulo ali
+ * daria um "horizontal" que nao e horizontal (ver a nota sobre coordenadas
+ * no CLAUDE.md).
+ */
+const LEV = {
+  BRACO_HORIZ: 38,       // graus que o braco pode fugir da horizontal
+  NEUTRO: [60, 125],     // antebraco em pe: arma a alavanca
+  DIREITA: [-25, 30],    // antebraco aberto para fora
+  ESQUERDA: [-150, -55], // antebraco descido na direcao do corpo
+  MIN_OSSO: 0.02,        // fracao da largura: osso menor que isto e ruido
+  T_SEGURA: 600,         // ms segurando no canto antes de comecar a repetir
+};
+/* As tres faixas nao se encostam: sobram ~30 graus de ZONA MORTA entre cada
+   par, e nela a alavanca nao vale nada. Medido antes de existir: com as
+   faixas quase coladas, o antebraco parado perto da fronteira pulava entre
+   'direita' e 'esquerda' de um quadro para o outro, e a 9 FPS isso e um
+   lutador trocando sozinho. A zona morta e o que faz uma posicao parada
+   continuar parada. */
+
+/* Onde a alavanca de UM braco esta: 'neutro' | 'direita' | 'esquerda' | null
+   (postura invalida, zona morta, ou ponto sem confianca). */
+function alavanca(j, ombro, cotovelo, pulso, larg, alt) {
+  if (j.cf[ombro] < CONF_MIN || j.cf[cotovelo] < CONF_MIN || j.cf[pulso] < CONF_MIN) return null;
+  const pt = (i) => [j.kp[i][0] * larg, j.kp[i][1] * alt];
+  const o = pt(ombro), c = pt(cotovelo), w = pt(pulso);
+
+  const bx = c[0] - o[0], by = c[1] - o[1];     // braco
+  const ax = w[0] - c[0], ay = w[1] - c[1];     // antebraco
+  const minimo = larg * LEV.MIN_OSSO;
+  if (Math.hypot(bx, by) < minimo || Math.hypot(ax, ay) < minimo) return null;
+
+  // o braco tem de estar na horizontal
+  const grausBraco = Math.abs(Math.atan2(by, bx) * 180 / Math.PI);
+  if (Math.min(grausBraco, 180 - grausBraco) > LEV.BRACO_HORIZ) return null;
+
+  /* Angulo do antebraco no referencial "para fora": assim a conta e a mesma
+     nos dois bracos, sem espelhar nada. 90 = em pe, 0 = aberto para fora,
+     -90 = descido na direcao do corpo. */
+  const fora = Math.sign(bx) || 1;
+  const ang = Math.atan2(-ay, ax * fora) * 180 / Math.PI;
+
+  const dentro = (f) => ang >= f[0] && ang <= f[1];
+  if (dentro(LEV.NEUTRO)) return 'neutro';
+  if (dentro(LEV.DIREITA)) return 'direita';
+  if (dentro(LEV.ESQUERDA)) return 'esquerda';
+  return null;                                  // zona morta entre as faixas
+}
+
+/* ------------------------------------------------------- controle de Xbox
+ *
+ * Gamepad API. NAO ha evento de botao: o navegador so entrega um retrato do
+ * controle quando se pede, entao a leitura acontece uma vez por quadro, junto
+ * com o resto, e a borda (soltou -> apertou) e deduzida comparando com o
+ * quadro anterior. Sem essa comparacao, um toque de meio segundo a 60 quadros
+ * por segundo viraria trinta travadas.
+ *
+ * Mapeamento padrao do Xbox no navegador ("standard gamepad"):
+ *   0 A    1 B    2 X    3 Y    8 Back   9 Start
+ *   12 cima  13 baixo  14 esquerda  15 direita     eixo 0 = analogico X
+ *
+ * DOIS controles = dois jogadores (o 0 e o 1P, o 1 e o 2P). Com UM controle
+ * so, ele comanda quem ainda nao travou - a mesma regra do mouse, para o
+ * estande funcionar com um controle so se faltar o segundo.
+ *
+ * O controle nao precisa de permissao, mas o navegador so o enxerga depois de
+ * um botao apertado nele: antes disso `getGamepads()` vem vazio. Por isso nao
+ * ha aviso de "ligue o controle" - nao da para distinguir desligado de
+ * ligado e nunca tocado.
+ */
+const BOTAO = { A: 0, B: 1, X: 2, Y: 3, BACK: 8, START: 9,
+                CIMA: 12, BAIXO: 13, ESQ: 14, DIR: 15 };
+const EIXO_MORTO = 0.5;          // alem disto o analogico conta como direcao
+const padAnt = [];               // botoes apertados no quadro anterior, por controle
+const padMov = [];               // ultimo passo de cada controle, para a repeticao
+
+function lerControles(agora) {
+  if (!navigator.getGamepads) return;
+  const pads = [...navigator.getGamepads()].filter(Boolean);
+  if (!pads.length) return;
+
+  pads.forEach((gp, n) => {
+    const antes = padAnt[n] || (padAnt[n] = {});
+    const apertou = (b) => {
+      const v = !!(gp.buttons[b] && gp.buttons[b].pressed);
+      const novo = v && !antes[b];
+      antes[b] = v;
+      return novo;
+    };
+    const segurando = (b) => !!(gp.buttons[b] && gp.buttons[b].pressed);
+
+    /* de quem e este controle: com dois, e o indice; com um so, e de quem
+       ainda nao travou (e, se os dois travaram, do 1P) */
+    let p = n;
+    if (pads.length === 1) p = !P[0].travado ? 0 : (!P[1].travado ? 1 : 0);
+    if (p > 1) return;                       // um terceiro controle nao faz nada
+
+    if (tela === 'partida') {
+      if (apertou(BOTAO.START)) enviarAcao('comecar');
+      if (apertou(BOTAO.BACK) || apertou(BOTAO.B)) voltarParaSelecao();
+      return;
+    }
+    if (tela !== 'selecao') return;          // na contagem e no Versus, so espera
+
+    const x = gp.axes[0] || 0;
+    const dir = segurando(BOTAO.DIR) || x > EIXO_MORTO ? 1
+              : segurando(BOTAO.ESQ) || x < -EIXO_MORTO ? -1 : 0;
+    if (dir) {
+      /* mesma cadencia da alavanca do corpo: um passo na hora, e so repete
+         depois de T_SEGURA, para um toque nao virar dois lutadores */
+      const m = padMov[n] || (padMov[n] = { dir: 0, em: 0, repetiu: false });
+      if (m.dir !== dir) { mover(p, dir); m.dir = dir; m.em = agora; m.repetiu = false; }
+      else if (agora - m.em > (m.repetiu ? T_REPETE : LEV.T_SEGURA)) {
+        mover(p, dir); m.em = agora; m.repetiu = true;
+      }
+    } else if (padMov[n]) padMov[n].dir = 0;
+
+    if (apertou(BOTAO.A)) travar(p);
+    if (apertou(BOTAO.B)) destravar(p);
+    if (apertou(BOTAO.START)) { travar(0); travar(1); }   // comeca com os dois
+    if (apertou(BOTAO.Y)) abrirConfig(elConfig.classList.contains('escondido'));
+  });
+}
+
+/* controle por gesto: a alavanca do antebraco troca, as duas maos confirmam */
 function selecaoPorCorpo(dt, agora) {
   const js = dados ? dados.jogadores : [];
+  const larg = (dados && dados.largura) || 640;
+  const alt = (dados && dados.altura) || 360;
+
   for (let p = 0; p < 2; p++) {
     const barra = $('#sel' + (p + 1)).querySelector('.conf i');
     const j = js[p];
     if (!j || P[p].travado) { P[p].conf = 0; barra.style.width = '0%'; continue; }
 
-    const esq = maoCima(j, PULSO_E, OMBRO_E);   // mao que aparece na esquerda da tela
+    // confirmar continua sendo as DUAS maos acima do ombro, seguradas
+    const esq = maoCima(j, PULSO_E, OMBRO_E);
     const dir = maoCima(j, PULSO_D, OMBRO_D);
-
     if (esq && dir) {
       P[p].conf += dt;
       barra.style.width = `${Math.min(100, (P[p].conf / T_CONFIRMA) * 100)}%`;
       if (window.FX) window.FX.emit('sel:carga', { p, k: Math.min(1, P[p].conf / T_CONFIRMA) });
       if (P[p].conf >= T_CONFIRMA) travar(p);
-    } else {
-      if (P[p].conf > 0 && window.FX) window.FX.emit('sel:cancela', { p });
-      P[p].conf = 0; barra.style.width = '0%';
-      if (esq || dir) {
-        if (agora - P[p].ultimoMov > T_REPETE) { mover(p, esq ? -1 : 1); P[p].ultimoMov = agora; }
-      } else {
-        P[p].ultimoMov = 0;                     // baixou: a proxima troca e imediata
-      }
+      continue;
+    }
+    if (P[p].conf > 0 && window.FX) window.FX.emit('sel:cancela', { p });
+    P[p].conf = 0; barra.style.width = '0%';
+
+    /* Vale a alavanca de QUALQUER um dos bracos: numa feira ninguem pergunta
+       qual e o certo. O primeiro braco em postura valida manda. */
+    const lado = alavanca(j, OMBRO_E, COTOVELO_E, PULSO_E, larg, alt)
+              || alavanca(j, OMBRO_D, COTOVELO_D, PULSO_D, larg, alt);
+
+    if (lado === 'neutro' || lado === null) {
+      // voltou ao meio, ou o braco saiu da postura: a alavanca rearma
+      P[p].armado = true;
+      P[p].ultimoMov = 0;
+      P[p].repetiu = false;
+      P[p].ladoAtivo = null;
+      continue;
+    }
+
+    const passo = lado === 'direita' ? 1 : -1;
+    if (P[p].armado) {
+      mover(p, passo);
+      P[p].armado = false;
+      P[p].ladoAtivo = lado;
+      P[p].ultimoMov = agora;
+    } else if (lado === P[p].ladoAtivo && P[p].ultimoMov &&
+               agora - P[p].ultimoMov > (P[p].repetiu ? T_REPETE : LEV.T_SEGURA)) {
+      /* Segurou no canto: continua andando. A primeira repeticao demora mais
+         (T_SEGURA) para um movimento unico nao virar dois.
+         `lado === ladoAtivo` prende a repeticao ao lado que disparou: sem
+         isso, um tremor que atravessasse a zona morta faria a selecao ir e
+         voltar sozinha enquanto o braco esta parado. Para trocar de sentido
+         e preciso voltar ao neutro, que e o que rearma. */
+      mover(p, passo);
+      P[p].ultimoMov = agora;
+      P[p].repetiu = true;
     }
   }
 }
@@ -805,7 +985,13 @@ function atualizarSelecao(dt, agora) {
     }
   }
 
-  if (tela === 'espera2p' && agora - espera2pEm > T_ESPERA_2P) entrarNoVersus();
+  if (tela === 'espera2p') {
+    const resta = T_ESPERA_2P - (agora - espera2pEm);
+    // Math.ceil: mostra 5 no instante 0 e 1 no ultimo segundo, como um
+    // cronometro de verdade - com floor apareceria um "0" antes de sair
+    elContaVs.textContent = Math.max(1, Math.ceil(resta / 1000));
+    if (resta <= 0) entrarNoVersus();
+  }
   if (tela === 'prontos' && agora - prontosEm > durProntos) irParaPartida();
 }
 
@@ -843,6 +1029,7 @@ function irParaPartida() {
 }
 function voltarParaSelecao() {
   tela = 'selecao'; prontosEm = 0; espera2pEm = 0;
+  elContaVs.classList.add('escondido');
   cartazEntradaPendente = false;
   cordaAnt = null;              // senao a primeira corda da partida nova "anda"
   if (window.FX) window.FX.emit('sel:cancelar-vinheta', {});
@@ -1048,6 +1235,7 @@ function quadro(agora) {
     }
   }
 
+  lerControles(agora);        // o controle vale nas duas telas
   if (tela === 'partida') atualizarHUD();
   else atualizarSelecao(dt, agora);
 
