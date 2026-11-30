@@ -69,7 +69,7 @@ cabo-de-guerra-neural/
 │   ├── index.html                    duas telas: seleção e partida
 │   ├── estilo.css                    identidade visual (travada, ver abaixo)
 │   ├── app.js                        câmera, esqueleto, seleção por gesto e HUD
-│   ├── fx/cortes.js                  mede o corte reto do retrato e abre a janela
+│   ├── fx/cortes.js                  mede o corte reto do retrato (para esmaecê-lo)
 │   ├── img/                          14 retratos 1000px + mini/ 240px
 │   │                                 (gerados; originais em arte-original/,
 │   │                                  fora do git - ver ARTE.md 2.3.1)
@@ -416,88 +416,75 @@ de ser **4500** — ao custo de 1,5 s a mais por visitante, num orcamento de
 
 `lactea` e `vini` nao tem bordao (404 tratado: ficam mudos).
 
-**Janela adaptativa: o corte reto dos retratos some (30/11, tarde).**
+**O corte reto dos retratos esmaecido (30/11, noite).**
 
 Varios retratos de `web/img/` tem o personagem cortado por uma **linha
 vertical reta** - sobra de como a arte foi gerada. No painel da selecao isso
 virava um corte seco no ombro ou no braco, e o `drop-shadow` ainda
-**desenhava** a linha: sublinhava em vez de disfarcar.
+**desenhava** a linha, com contorno e tudo: sublinhava em vez de disfarcar.
 
-Agora o personagem so aparece dentro de uma **faixa vertical inclinada** no
-meio do painel, como os slots do 2XKO, e o resto escurece. A faixa e aberta o
-mais larga possivel **sem deixar o corte aparecer**, e isso e calculado por
-lutador.
+**A primeira tentativa foi uma JANELA** - o personagem so dentro de uma faixa
+inclinada no meio do painel, o resto escurecido, com o nome correndo atras,
+nos slots do 2XKO. **Foi descartada na hora em que foi vista com gente
+dentro** (captura da Igor): a faixa e medida em **altura do painel**, o
+personagem nao e, e ela acabava passando por cima de ombro e braco. Trocava um
+corte reto por outro corte reto, so que em lugar pior. Saiu inteira: faixa,
+escurecimento, fita, reordenacao de `z-index`.
 
-- **Como o corte e achado** (`web/fx/cortes.js`): o retrato e desenhado num
-  canvas de 240 px de altura e le-se o canal alfa. Para cada linha, a primeira
-  e a ultima coluna opaca. **Um contorno de verdade varia de linha para linha;
-  um corte nao** - e a mesma coluna em dezenas de linhas seguidas. Se 8% das
-  linhas comecam (ou terminam) na mesma coluna, com 1 px de tolerancia, aquilo
-  e corte. E isto que dispensa uma tabela escrita a mao, que teria de ser
-  refeita a cada arte nova.
-- **O `cortes.js` e script CLASSICO**, apesar de estar em `fx/`: quem chama e o
-  `app.js`, tambem classico, e ele pinta o primeiro lutador durante o
-  carregamento. Modulo so roda depois dos classicos, e a primeira pintura
-  sairia sem janela - um pulo visivel a cada abertura da pagina.
-- **Medido nos 16 retratos.** Quinze ficam entre 0,55 e 0,78 de largura. **So o
-  `neymar` bate no minimo (0,440)**: os cortes dele estao em 0,229 e 0,646, ou
-  seja a 0,387 um do outro, menos que o minimo. Os dois sobram ~1,3% para
-  dentro da janela, e e o fio creme da borda (±1,2%) que os cobre. Funciona,
-  mas e por um fio: **o conserto de verdade ali e arte nova, nao codigo.**
-- **Troca rapida:** 17 passos no ritmo do gesto (320 ms) sem nenhuma
-  incoerencia entre a figura e a janela; e martelando 16 trocas a 30 ms com o
-  cache frio, o estado final continua certo. O que garante isso e o
-  `quadro.dataset.janela`: a medida e assincrona, e sem a marca uma medida
-  antiga chegando atrasada pintaria a janela do lutador anterior.
-- **Canvas "sujo"** (pagina por `file://`): `getImageData` lanca, o lutador vai
-  como sem corte e sai a **janela padrao** (0,780 centrada), com um aviso no
-  console. **Medido** forcando o SecurityError: a figura continua visivel e a
-  grade continua montada.
-- **Empilhamento:** a `.fx-camada` ganhou `z-index` e com isso virou contexto
-  de empilhamento, deixando de competir com os irmaos. Sem reordenar, a
-  reticula ficaria por baixo da figura e o carimbo `PRONTO!` sumiria sob o
-  escurecimento. Ficou: `::after` do escurecimento e `.fita` em 1, `.fx-camada`
-  em 2, `.retic` em 3, `.tag`/`.placa` em 5, `.trava` em 6.
-- **`polygon(evenodd, ...)` dentro de `@supports`:** um navegador que nao o
-  entendesse descartaria so o `clip-path` e escureceria o painel **inteiro** -
-  pior que nao ter o efeito.
-- **Fita com o nome** correndo atras da janela, em letras vazadas. O texto vai
-  duas vezes seguidas e a animacao anda -50%: o laco nao tem emenda, qualquer
-  que seja o tamanho do nome.
-- Tudo preso a classe `com-janela`, que o JS so poe **depois** de medir.
+**O que ficou faz o minimo:** um esmaecido curto **exatamente onde a imagem ja
+corta**. A linha dura vira uma passagem de ~7% da largura do retrato e o
+contorno se dissolve junto, que era o problema de origem. Nada alem disso e
+escondido, nada e escurecido, nada se move. Sao duas propriedades (`--fe`,
+`--fd`) e uma `mask-image` em `.quadro.com-corte .fig`.
 
-**Defeito pego na verificacao:** um comentario mal fechado no `estilo.css`
-(dois `*/`) fez o parser **engolir a regra `.quadro.com-janela .fita`** - a
-fita ficava `position: static` e escorria para o topo do painel em vez de
-centrada. Nao dava erro em lugar nenhum; apareceu perguntando ao navegador
-quais regras com `.fita` existiam de verdade na folha de estilo.
+- **A mascara acompanha o `scale: -1 1` do 2P sozinha**, porque mascara e
+  aplicada no espaco do proprio elemento e so depois o transform a espelha. A
+  janela, posicionada no painel, precisava inverter o sinal.
+- **Como o corte e achado** (`web/fx/cortes.js`): o retrato vai para um canvas
+  de 240 px de altura e le-se o canal alfa; para cada linha, a primeira e a
+  ultima coluna opaca. Um contorno de verdade varia de linha para linha; um
+  corte, nao.
+- **A palavra "seguidas" custou caro.** A primeira versao contava as linhas
+  espalhadas pela imagem inteira, e assim qualquer borda vertical do desenho -
+  a lateral de um paleto, a aba de um chapeu - passava por corte, e o
+  esmaecido comia desenho de verdade. **Medido nos 16:** `pastor` dava 29
+  linhas na coluna 43 mas so **15 seguidas**; `vini`, 32 na coluna 64 e **11
+  seguidas**; `rumpel`, 31 na 169 e **10 seguidas**; `katniss` e `virginia`, o
+  mesmo de um lado. Exigindo 8% da altura **em sequencia**, esses cinco falsos
+  cortes caem e so sobra o que e linha reta de verdade.
+- **Canvas "sujo"** (pagina por `file://`): `getImageData` lanca, `--fe` vai a
+  -1 e `--fd` a 2, a rampa inteira cai fora do retrato e o painel fica igual
+  ao de antes. Aviso uma vez no console. **Medido** forcando o SecurityError.
+- Tudo preso a `com-corte`, classe que o JS so poe **depois** de medir.
+- **Folha de contato:** `estudio.html?folha=corte` e `?folha=corte&lado=1`
+  montam os 16 no 1P e no 2P, com o corte medido no rotulo. O **elenco do
+  estudio deixou de ser copia de 4 lutadores** e passa a sair do proprio
+  `app.js`, como o molde do painel ja saia do proprio `index.html`: com 16 na
+  grade, a copia mentia justamente na folha que existe para conferir os 16.
 
-**Segundo defeito, este meu e mais grave:** as nove camadas de efeito
-(`fx-ant`, `fx-sil`, `fx-faixa`...) eram criadas DENTRO do `if (!camada)` do
-`preparar()`. Com o `cortes.js` criando a `.fx-camada` antes, o `if` deixou de
-entrar e nenhuma delas nascia - a troca, a revelacao e a trava ficavam mudas,
-com o GSAP enchendo o console de `target null not found`. Agora sao criadas
-**por falta**, uma a uma, o que nao depende de quem chegou primeiro.
-(Os outros avisos `GSAP target not found` sao ANTERIORES a isto: conferidos no
-commit `4cbff17`, com o mesmo numero deles.)
+**Dois defeitos pegos na verificacao da janela, que valem mesmo depois de ela
+sair:**
 
-**O estudio virou a folha de contato disto.** `estudio.html?folha=janela` e
-`?folha=janela&lado=1` montam os 16 lutadores no 1P e no 2P, com o corte
-medido, `jwn` e `jx` no rotulo e contorno vermelho em quem bateu no minimo. O
-**elenco deixou de ser copia de 4 lutadores colada no estudio** e passa a sair
-do proprio `app.js`, como o molde do painel ja saia do proprio `index.html`:
-com 16 na grade, a copia mentia justamente na folha que existe para conferir
-os 16.
+1. Um comentario mal fechado no `estilo.css` (dois `*/`) fez o parser
+   **engolir uma regra inteira**. Nao dava erro em lugar nenhum; apareceu
+   perguntando ao navegador quais regras existiam de verdade na folha de
+   estilo.
+2. **Mais grave:** as nove camadas de efeito (`fx-ant`, `fx-sil`,
+   `fx-faixa`...) eram criadas DENTRO do `if (!camada)` do `preparar()`. Com o
+   `cortes.js` criando a `.fx-camada` antes, o `if` deixou de entrar e nenhuma
+   delas nascia - a troca, a revelacao e a trava ficavam mudas, com o GSAP
+   enchendo o console de `target null not found`. Agora sao criadas **por
+   falta**, uma a uma, o que nao depende de quem chegou primeiro. (Os outros
+   avisos `GSAP target not found` sao anteriores: conferidos no commit
+   `4cbff17`, com o mesmo numero deles.) **O `cortes.js` ja nao cria a camada
+   nenhuma** - o esmaecido vai na propria `.fig` -, mas a correcao fica.
 
-**O que NAO foi conferido:** a animacao da largura durante a troca rapida (o
-`requestAnimationFrame` nao roda no navegador de teste, entao o GSAP fica
-congelado e a figura nem aparece nas capturas da pagina de verdade - as folhas
-do estudio, que nao rodam timeline, mostram os 16 certos). E a **tela de VS
-continua mostrando os cortes**: la o retrato e `height: 88%` dentro de um
-`clip-path` diagonal, entao a diagonal esconde o lado de dentro e o lado de
-fora fica exposto perto da borda da tela. `neymar`, `vini` e `pastor` sao os
-piores ali, porque sao os que tem corte longe da borda da imagem. Nao foi
-mexido, por pedido.
+**O que continua sem conserto:** a **tela de VS** mostra os cortes. La o
+retrato e `height: 88%` dentro de um `clip-path` diagonal, entao a diagonal
+esconde o lado de dentro e o lado de fora fica exposto perto da borda da tela.
+`neymar`, `jacare` e `elon` sao os piores ali, por terem corte longe da borda
+da imagem. Nao foi mexido, por pedido.
+
 
 **Playlist de tres faixas e modo TV (30/11, tarde).**
 

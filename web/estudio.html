@@ -68,8 +68,8 @@ body.estudio #palco, body.estudio #modos { display: none; }
   <a href="?folha=trava">trava</a>
   <a href="?folha=destrava">destrava</a>
   <a href="?folha=vinheta">vinheta</a>
-  <a href="?folha=janela">janela 1P</a>
-  <a href="?folha=janela&amp;lado=1">janela 2P</a>
+  <a href="?folha=corte">corte 1P</a>
+  <a href="?folha=corte&amp;lado=1">corte 2P</a>
   <a href="?cena=revelacao&amp;t=0.3">uma só: revelação em 300 ms</a>
   <span id="est-ajuda"></span>
 </div>
@@ -212,10 +212,10 @@ function celulaVinheta(palcoPai, f, anterior, t) {
   return cel;
 }
 
-/* Uma célula da folha da JANELA ADAPTATIVA: o painel de verdade, pintado com
-   um lutador e com `CORTES.aplicar()` — a mesma função que o jogo chama. A
-   folha não reimplementa nada; se ela estiver certa, a tela está certa. */
-async function celulaJanela(palco, html, f, lado) {
+/* Uma célula da folha do CORTE ESMAECIDO: o painel de verdade, pintado com um
+   lutador e com `CORTES.aplicar()` — a mesma função que o jogo chama. A folha
+   não reimplementa nada; se ela estiver certa, a tela está certa. */
+async function celulaCorte(palco, html, f, lado) {
   const cel = document.createElement('div');
   cel.className = 'cel';
   palco.appendChild(cel);
@@ -226,13 +226,15 @@ async function celulaJanela(palco, html, f, lado) {
   el.classList.add(lado ? 'l2' : 'l1');
   pintar(el, f);
   const quadro = el.querySelector('.quadro');
-  const r = await CORTES.aplicar(quadro, arte(f), lado === 1, f.nome);
+  const r = await CORTES.aplicar(quadro, arte(f));
   const n = (v) => (v == null ? '—' : v.toFixed(3));
+  const { fe, fd } = r.corte;
+  /* Corte LONGE da borda da imagem é o caso em que o esmaecido come desenho
+     de verdade, e não só a margem. É o que vale olhar de perto. */
+  const dentro = (fe != null && fe > 0.08) || (fd != null && fd < 0.92);
   cel.querySelector('.rot').textContent =
-    `${f.id} · corte ${n(r.corte.fe)}/${n(r.corte.fd)}`
-    + ` · jwn ${r.janela.w.toFixed(3)} · jx ${(r.janela.c - 0.5).toFixed(3)}`
-    + (r.janela.apertado ? ' · APERTADO' : '');
-  if (r.janela.apertado) cel.style.outline = '2px solid #ff3b30';
+    `${f.id} · corte ${n(fe)}/${n(fd)}` + (dentro ? ' · CORTE PARA DENTRO' : '');
+  if (dentro) cel.style.outline = '2px solid #ff3b30';
   return cel;
 }
 
@@ -245,15 +247,15 @@ async function celulaJanela(palco, html, f, lado) {
   const f = ELENCO[Number(q.get('i') || 0) % ELENCO.length];
   const ant = ELENCO[(Number(q.get('i') || 0) + 1) % ELENCO.length];
 
-  if (cena === 'janela') {
+  if (cena === 'corte') {
     palco.className = 'folha';
     palco.style.gridTemplateColumns = 'repeat(4, 1fr)';
     const lado = Number(q.get('lado') || 0);
-    for (const f of ELENCO) await celulaJanela(palco, m.lado, f, lado);
+    for (const f of ELENCO) await celulaCorte(palco, m.lado, f, lado);
     document.getElementById('est-sub').textContent =
-      `folha de contato · janela adaptativa · ${ELENCO.length} lutadores · ${lado ? '2P (espelhado)' : '1P'}`;
+      `folha de contato · corte esmaecido · ${ELENCO.length} lutadores · ${lado ? '2P (espelhado)' : '1P'}`;
     document.getElementById('est-ajuda').textContent =
-      'vermelho = a janela bateu no mínimo e o corte ainda aparece';
+      'vermelho = o corte está longe da borda da imagem: é onde o esmaecido come desenho';
     document.body.dataset.pronto = '1';
     return;
   }

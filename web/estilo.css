@@ -1113,112 +1113,44 @@ html.tv .aj-b         { font-size: calc(1.3vmin * var(--tve)); }
 }
 html.tv #cfg-faixa-nome { font-size: calc(1.3vmin * var(--tve)); }
 
-/* ================================================ JANELA ADAPTATIVA (30/11)
-   Varios retratos tem o personagem cortado por uma linha vertical reta, e no
-   painel isso vira um corte seco no ombro ou no braco - com o contorno do
-   `drop-shadow` DESENHANDO a linha, o que sublinha em vez de disfarcar.
+/* ============================================ CORTE ESMAECIDO (30/11, noite)
+   Varios retratos tem o personagem cortado por uma linha vertical reta -
+   sobra de como a arte foi gerada. O `drop-shadow` do painel ainda DESENHAVA
+   essa linha, com contorno e tudo: sublinhava em vez de disfarcar.
 
-   Aqui o personagem so aparece dentro de uma faixa vertical inclinada no meio
-   do painel, como os slots do 2XKO, e o resto escurece. A largura e a posicao
-   da faixa sao calculadas POR LUTADOR pelo `web/fx/cortes.js`, que mede onde
-   estao os cortes lendo o alfa da imagem, e chegam aqui em `--jwn` (largura) e
-   `--jx` (deslocamento), ambos em fracao da ALTURA do painel - a arte e
-   quadrada e ocupa a altura toda, entao 1 unidade da imagem = 100cqh.
+   A PRIMEIRA TENTATIVA FOI UMA JANELA: o personagem so aparecia dentro de uma
+   faixa inclinada no meio do painel e o resto escurecia. Foi descartada na
+   hora em que foi vista com gente dentro, e por um motivo simples: a faixa e
+   medida em ALTURA do painel, o personagem nao e, e ela acabava passando por
+   cima de ombro e braco. Trocar um corte reto por outro corte reto, so que em
+   lugar pior.
 
-   Tudo e preso a `.com-janela`, classe que o JS so poe DEPOIS de medir: se o
-   script faltar, ou se os pixels forem ilegiveis (pagina por file://), o
-   painel fica exatamente como era. */
-@property --jwn { syntax: '<number>'; inherits: true; initial-value: 0.66; }
-@property --jx  { syntax: '<number>'; inherits: true; initial-value: 0; }
+   O QUE FICOU faz o minimo: um esmaecido curto EXATAMENTE onde a imagem ja
+   corta. Nada mais do desenho e escondido, nada e escurecido, nada se move. A
+   linha dura vira uma passagem de ~7% da largura do retrato, e o contorno do
+   `drop-shadow` se dissolve junto com ela, que era o problema de origem.
 
-.quadro.com-janela {
-  /* o .quadro tem altura fixa e largura vinda da grade: pode ser container */
-  container-type: size;
-  --inc: 7cqh;                 /* o quanto a faixa se inclina, de cima a baixo */
-  /* a largura muda em 4 passos, como o resto das animacoes desta tela */
-  transition: background 0.2s steps(2), --jwn 0.32s steps(4), --jx 0.32s steps(4);
-}
+   `--fe` e `--fd` sao as colunas do corte em fracao da largura do retrato,
+   medidas por `web/fx/cortes.js`. Sem corte de um lado, o valor vai para fora
+   da imagem (-1 ou 2) e aquele lado nao esmaece.
 
-/* a figura (e as camadas da troca, que ficam dentro) so aparecem na faixa */
-.quadro.com-janela .fx-camada {
-  z-index: 2;
-  clip-path: polygon(
-    calc(50% + var(--jx) * 100cqh - var(--jwn) * 50cqh + var(--inc)) 0,
-    calc(50% + var(--jx) * 100cqh + var(--jwn) * 50cqh + var(--inc)) 0,
-    calc(50% + var(--jx) * 100cqh + var(--jwn) * 50cqh - var(--inc)) 100%,
-    calc(50% + var(--jx) * 100cqh - var(--jwn) * 50cqh - var(--inc)) 100%);
-}
+   A mascara acompanha o `scale: -1 1` do 2P sozinha: mascara e aplicada no
+   espaco do proprio elemento e so depois o transform a espelha - nao ha sinal
+   a inverter, ao contrario da janela.
 
-/* Escurece o painel FORA da faixa. `evenodd` faz o retangulo inteiro menos o
-   buraco da faixa. O @supports existe porque um navegador que nao entenda
-   `polygon(evenodd, ...)` descartaria so o clip-path e escureceria o painel
-   inteiro - pior que nao ter o efeito. */
-@supports (clip-path: polygon(evenodd, 0 0, 1px 0, 0 1px)) {
-  .quadro.com-janela::after {
-    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background: #00000080;
-    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
-      calc(50% + var(--jx) * 100cqh - var(--jwn) * 50cqh + var(--inc)) 0,
-      calc(50% + var(--jx) * 100cqh + var(--jwn) * 50cqh + var(--inc)) 0,
-      calc(50% + var(--jx) * 100cqh + var(--jwn) * 50cqh - var(--inc)) 100%,
-      calc(50% + var(--jx) * 100cqh - var(--jwn) * 50cqh - var(--inc)) 100%,
-      calc(50% + var(--jx) * 100cqh - var(--jwn) * 50cqh + var(--inc)) 0);
-  }
+   Preso a `.com-corte`, classe que o JS so poe DEPOIS de medir: sem o script,
+   ou com os pixels ilegiveis, o painel fica exatamente como era. */
+.quadro.com-corte .fig {
+  -webkit-mask-image: linear-gradient(90deg,
+    #0000 calc(var(--fe) * 100% + 0.5%),
+    #000  calc(var(--fe) * 100% + 7%),
+    #000  calc(var(--fd) * 100% - 7%),
+    #0000 calc(var(--fd) * 100% - 0.5%));
+  mask-image: linear-gradient(90deg,
+    #0000 calc(var(--fe) * 100% + 0.5%),
+    #000  calc(var(--fe) * 100% + 7%),
+    #000  calc(var(--fd) * 100% - 7%),
+    #0000 calc(var(--fd) * 100% - 0.5%));
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }
-
-/* Fios nas bordas da faixa: preto largo atras, creme fino na frente - o mesmo
-   par de traços do resto da identidade. Eles sao pseudo-elementos da
-   `.fx-camada`, entao o clip-path acima tambem os corta: sobra a metade de
-   dentro de cada fio, que e o fio da borda. */
-.quadro.com-janela .fx-camada::before,
-.quadro.com-janela .fx-camada::after {
-  content: ""; position: absolute; inset: 0; transform: skewX(-8deg);
-}
-.quadro.com-janela .fx-camada::before {
-  z-index: 3;
-  background:
-    linear-gradient(#000, #000) calc(50cqw + var(--jx) * 100cqh - var(--jwn) * 50cqh - 3cqh) 0 / 6cqh 100% no-repeat,
-    linear-gradient(#000, #000) calc(50cqw + var(--jx) * 100cqh + var(--jwn) * 50cqh - 3cqh) 0 / 6cqh 100% no-repeat;
-}
-.quadro.com-janela .fx-camada::after {
-  z-index: 4;
-  background:
-    linear-gradient(var(--papel), var(--papel)) calc(50cqw + var(--jx) * 100cqh - var(--jwn) * 50cqh - 1.2cqh) 0 / 2.4cqh 100% no-repeat,
-    linear-gradient(var(--papel), var(--papel)) calc(50cqw + var(--jx) * 100cqh + var(--jwn) * 50cqh - 1.2cqh) 0 / 2.4cqh 100% no-repeat;
-}
-
-/* A `.fx-camada` passou a ter z-index, ou seja virou contexto de empilhamento
-   e deixou de competir com estes. Sem reordenar, a reticula ficaria POR BAIXO
-   da figura (ela e o veu escuro do pe do painel, tem de ficar por cima) e o
-   carimbo PRONTO! sumiria sob o escurecimento. */
-.quadro.com-janela .retic { z-index: 3; }
-.quadro.com-janela .tag   { z-index: 5; }
-.quadro.com-janela .placa { z-index: 5; }
-.quadro.com-janela .trava { z-index: 6; }
-
-/* Fita com o nome correndo atras da janela, nas fitas do 2XKO. Fica abaixo do
-   escurecimento (os dois em z-index 1, e o ::after vem depois no DOM), entao
-   le-se como marca d'agua e nao briga com o personagem. O texto vai DUAS
-   vezes seguidas e a animacao anda -50%: o laco nao tem emenda, qualquer que
-   seja o tamanho do nome.
-
-   Tudo preso a `.com-janela`, inclusive a fita: `cqh` sem um container por
-   perto cai no tamanho da JANELA DO NAVEGADOR, e um `30cqh` ali daria letras
-   de um terco da tela. A fita e criada antes de a medida ficar pronta, entao
-   esse instante existe de verdade. */
-.quadro.com-janela .fita {
-  position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  overflow: hidden; display: flex; flex-direction: column;
-  justify-content: center; gap: 2cqh;
-}
-.quadro:not(.com-janela) .fita { display: none; }
-.quadro.com-janela .fita span {
-  display: block; white-space: nowrap;
-  font: 400 30cqh/1 Bangers, Impact, sans-serif; letter-spacing: 1cqh;
-  color: transparent; -webkit-text-stroke: 0.5cqh #ffffff38;
-  animation: fita-corre 9s linear infinite; transform: rotate(-8deg);
-}
-.quadro.com-janela .fita span:nth-child(2) {
-  animation-direction: reverse; -webkit-text-stroke-color: #00000059;
-}
-@keyframes fita-corre { to { translate: -50% 0; } }

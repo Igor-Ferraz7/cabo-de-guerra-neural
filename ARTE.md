@@ -156,50 +156,65 @@ cortado — chapéu, mão levantada, cabelo.
 A troca por gesto passou de 420 ms para **320 ms** por passo: atravessar 14 a
 420 ms levaria 5,9 s de braço levantado.
 
-## 2.3.2 Janela adaptativa — o corte reto some (30/11)
+## 2.3.2 O corte reto esmaecido (30/11)
 
 Vários retratos têm o personagem cortado por uma **linha vertical reta**. No
 painel da seleção isso aparecia como um corte seco no ombro ou no braço — e o
 contorno do `drop-shadow` ainda **desenhava** essa linha.
 
-Agora o personagem só aparece dentro de uma **faixa vertical inclinada** no
-meio do painel, como os slots do 2XKO; o resto escurece, com o nome do lutador
-correndo atrás em letras vazadas. A largura e a posição da faixa saem de uma
-medição do próprio retrato (`web/fx/cortes.js`): um contorno varia de linha
-para linha, um corte não.
+**O que ficou:** um esmaecido curto **exatamente onde a imagem já corta**. A
+linha dura vira uma passagem de ~7% da largura do retrato e o contorno se
+dissolve junto. Nada além disso é escondido, nada é escurecido, nada se move.
+O corte é medido no próprio retrato por `web/fx/cortes.js` — um contorno varia
+de linha para linha, um corte não.
 
-| lutador | janela |
-|---|---|
-| blindado, poze, elon | 0,780 (máximo) |
-| katniss, davi | 0,74 |
-| mentalista | 0,71 |
-| lactea, bolsonaro | 0,67 |
-| virginia | 0,64 |
-| rumpel | 0,62 |
-| lula, michael | 0,66 |
-| jacare, pastor, vini | 0,55 |
-| **neymar** | **0,440 (mínimo)** |
+> **A janela foi tentada e descartada.** O personagem só dentro de uma faixa
+> inclinada no meio do painel, o resto escurecido, com o nome correndo atrás,
+> nos slots do 2XKO. Em imagem parada parecia boa; **com os lutadores dentro,
+> ela passava por cima de ombro e braço** — a faixa é medida em altura do
+> painel e o personagem não é. Trocava um corte reto por outro, em lugar pior.
+> Fica registrado para não ser tentada de novo do mesmo jeito. Para voltar a
+> ela seria preciso alinhar a faixa ao **personagem**, não ao painel, e isso
+> pede medir onde o corpo está — não só onde a imagem acaba.
 
-> **`neymar` é o único caso apertado.** Os cortes dele estão a 0,387 um do
-> outro, menos que o mínimo de 0,44: os dois sobram ~1,3% para dentro da
-> janela e quem os cobre é o fio creme da borda. Funciona, mas por um fio.
-> **Ali o conserto é arte nova, não código** — um retrato com o personagem
-> inteiro, ou com mais papel em volta.
+Cortes medidos (fração da largura do retrato; `—` = aquele lado não tem corte):
+
+| lutador | esquerda | direita |
+|---|---|---|
+| blindado | 0,000 | 1,000 |
+| poze | 0,000 | 1,000 |
+| bolsonaro | 0,000 | 0,700 |
+| davi | 0,000 | 0,767 |
+| lactea | 0,000 | 0,704 |
+| lula | 0,000 | 0,692 |
+| michael | 0,000 | 0,692 |
+| mentalista | 0,000 | 0,738 |
+| katniss | 0,000 | — |
+| elon | 0,037 | 0,875 |
+| rumpel | 0,063 | — |
+| jacare | 0,071 | 0,654 |
+| virginia | 0,146 | — |
+| **neymar** | **0,229** | **0,646** |
+| pastor | — | 0,762 |
+| vini | — | 0,846 |
+
+**`neymar`, `jacare` e `elon` são os que têm corte longe da borda da imagem**
+— é neles que o esmaecido come desenho, e não só margem. Se houver arte nova
+em algum, que seja nesses três.
 
 **A tela de VS continua mostrando os cortes.** Lá o retrato é `height: 88%`
 dentro de um `clip-path` diagonal: a diagonal esconde o lado de dentro, o lado
-de fora fica exposto perto da borda da tela. `neymar`, `vini` e `pastor` são
-os piores, por terem corte longe da borda da imagem. Fica como ideia aberta.
+de fora fica exposto perto da borda da tela. Fica como ideia aberta.
 
 Para conferir depois de qualquer arte nova:
 
 ```
-estudio.html?folha=janela          os 16 no 1P
-estudio.html?folha=janela&lado=1   os 16 no 2P (espelhado)
+estudio.html?folha=corte          os 16 no 1P
+estudio.html?folha=corte&lado=1   os 16 no 2P (espelhado)
 ```
 
-O rótulo de cada célula traz o corte medido, `jwn` e `jx`; contorno vermelho
-marca quem bateu no mínimo.
+O rótulo de cada célula traz o corte medido.
+
 
 ## 2.4 Cursores
 
