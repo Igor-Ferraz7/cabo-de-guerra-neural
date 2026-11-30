@@ -109,6 +109,17 @@ Shorts do YouTube escolhidos pela Igor:
 | `vini` | `youtube.com/shorts/apx2h-uc9pw` | 3,44 s a 7,40 s do vídeo (3,96 s) |
 | `lactea` | `youtube.com/shorts/LahN9bZvrtQ` | 0,40 s a 2,52 s do vídeo (2,12 s) |
 
+**Os seis lutadores de 30/11 à noite**, também de vídeos escolhidos pela Igor:
+
+| lutador | origem | trecho |
+|---|---|---|
+| `padrekelmom` | `youtube.com/shorts/RBkF65v1fCU` | 2,60 s a 6,20 s (3,60 s) |
+| `williambonner` | `youtube.com/shorts/FYWXlqLCDJ4` | 0,36 s a 2,36 s (2,00 s) |
+| `jojotodynho` | `youtube.com/watch?v=aWGPDOeB1yY` | 0,28 s a 3,76 s (3,48 s) |
+| `dileira` | `youtube.com/shorts/5wpMq33cfBM` | 19,10 s a 23,10 s (4,00 s) |
+| `neto` | `youtube.com/shorts/dBAEBSp5q2g` | 0,00 s a 3,60 s (3,60 s) |
+| `gustavolima` | `youtube.com/shorts/rptfxOlPEik` | 0,00 s a 3,40 s (3,40 s) |
+
 > **Ao contrário da música, estes estão versionados, por decisão da dupla em
 > 29/11:** sem eles o jogo funciona, mas os lutadores não falam, e copiar a
 > pasta à mão para cada máquina era um passo fácil de esquecer na feira.

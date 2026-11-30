@@ -413,8 +413,7 @@ vez de ser cortado. Para a fala terminar antes do Versus, `T_ESPERA_2P` teria
 de ser **4500** — ao custo de 1,5 s a mais por visitante, num orcamento de
 2 min.
 
-**Os 16 passaram a ter bordão em 30/11** - `lactea` (2,12 s) e `vini`
-(3,96 s) eram os que faltavam. O 404 continua tratado, para um arquivo que
+**Os 22 tem bordão desde 30/11.** O 404 continua tratado, para um arquivo que
 falte nao quebrar nada.
 
 **O que o YOLO NAO consegue, medido na gravacao de 30/11 (teste0).**
@@ -500,6 +499,82 @@ rodadas e o que cada jogador fez em cada uma.
   pede quadro novo dentro desse laco - sem ele o navegador nao manda imagem e
   o servidor nao responde. O historico foi conferido em Python, a tela foi
   conferida no navegador, mas as duas metades nao se encontraram.
+
+**Seis lutadores novos, playlist que le a pasta, e o cartao da selecao
+(30/11, noite).**
+
+**22 lutadores.** Entraram Padre Kelmom, William Bonner, Jojo Todynho,
+Dileira, Craque Neto e Gusttavo Lima. As artes chegaram em **4000x4000** na
+`web/img/` - o tamanho que a ARTE.md 2.3.1 diz que derruba a tela: um
+4000x4000 RGBA e 64 MB de bitmap descomprimido na memoria do navegador. Foram
+movidas para `arte-original/lutadores/` (fora do git) e passadas pelo
+`preparar_lutadores.py`. As 22 + as 22 miniaturas dao **2,0 MB** no total.
+
+**As cores foram escolhidas por DISTANCIA**, nao a olho: um script pegou as 16
+cores existentes e, de um leque de matizes, escolheu as 6 mais longe de todas
+elas e umas das outras (distancia minima de 83 a 122 em RGB). ARTE.md 2.3 diz
+por que isso importa - a cor pinta o painel inteiro, e duas parecidas fariam
+dois lutadores diferentes parecerem o mesmo de longe.
+
+**A grade nao ganhou uma terceira fileira; ganhou LARGURA.** Medido a
+1920x1080, a arena tinha ~32 px de folga e uma fileira a mais custa ~120 px.
+A grade estava com teto de `98vmin`, que numa tela 16:9 e a ALTURA: ela usava
+55% da largura e deixava o resto preto. Com o teto em `132vmin` cabem 11 por
+fileira com o icone do mesmo tamanho de antes (149 px contra 151 px) e a
+altura total igual. **Medido:** `150vmin` levava a grade a 366 px e a folga a
+**-1 px** (o painel saindo); `132vmin` devolve 336 px e **+38 px** de folga.
+
+**A playlist passou a ser A PASTA.** O servidor ganhou `/musicas`, que le
+`web/musica/` a cada pedido e devolve os nomes em ordem. Nao ha lista nenhuma
+no codigo: copiar um arquivo para a pasta ja o poe no rodizio, e o botao
+**RELER PASTA** (aba AUDIO) faz isso sem reiniciar o jogo. **A ordem e a do
+nome do arquivo**, entao as tres foram renomeadas para `01-cool-jam.mp4`,
+`02-cool-jam-2-iori.mp4` e `03-guile-theme.mp4` - quem quiser mandar na ordem
+poe um numero na frente. O nome que aparece no painel sai do arquivo, sem o
+numero.
+
+- **Remontar a lista nao corta a musica:** a faixa que ja estava tocando e
+  reaproveitada pelo `src`, e so o que sumiu da pasta e descarregado.
+- **Cada partida que comeca pula para a faixa seguinte** (`irParaPartida`).
+  Os visitantes trocam, mas a dupla do estande fica a manha inteira ouvindo:
+  a mesma faixa abrindo todas as partidas cansa quem nao vai embora.
+- **Medido:** `/musicas` devolve as tres; tres partidas seguidas deram faixa
+  1 -> 2 -> 3.
+
+**O cartao da selecao ganhou fundo escurecido e fita com o nome.** O cartao e
+o `.quadro`; o fundo sao `.raios` + `.retic`; o personagem e a `.fig`.
+
+- `.escuro` e uma camada chapada de **35% de preto** (`#00000059`) ENTRE o
+  fundo e o personagem. Nao e filtro no cartao inteiro - isso apagaria o
+  personagem junto.
+- `.fita` e o nome repetido em letras vazadas, correndo atras do personagem.
+  Fica **fora da `.fig`** de proposito: a `.fig` do 2P leva `scale: -1 1` e o
+  texto sairia espelhado se morasse dentro dela. **Conferido na folha:** nos
+  quatro lutadores do 2P o texto le da esquerda para a direita.
+- As duas camadas estao na MARCACAO, nao criadas em JS: o estudio puxa o molde
+  do painel do proprio `index.html`, entao a folha de contato ja nasce com
+  elas. Quem preenche o texto continua sendo o JS, com `textContent`.
+- **`z-index` explicito em tudo**, inclusive onde o valor e 0: a `.retic` vem
+  depois da `.fig` na marcacao e sem numero pintava por cima do personagem; e
+  a `.fx-camada` precisa de numero proprio para as nove camadas de animacao
+  dentro dela nao competirem uma a uma com estas. Ordem: raios 0, reticula 0,
+  escuro 1, fita 2, personagem e camada de efeitos 3, etiqueta e placa 5,
+  carimbo 6.
+- A moldura clara do cartao e `outline` do proprio `.quadro`, e outline pinta
+  DEPOIS de todos os descendentes: nenhuma camada a cobre, sem precisar de
+  recuo.
+- Folha de contato: `estudio.html?folha=cartao` e `?folha=cartao&lado=1`.
+
+**Mais seis bordoes (30/11, noite).** Mesma receita dos dois primeiros - pausa
+achada pelo envelope de volume, -20 dB de media, fade nas duas pontas.
+**Os 22 falam.** Trechos: Kelmom 3,60 s, Bonner 2,00 s, Jojo 3,48 s, Dileira
+4,00 s (do segundo 19,1, como pedido), Neto 3,60 s, Gusttavo 3,40 s.
+
+- **O do Bonner tinha 5 s, mas 3 deles eram silencio.** A fala vai de 0,36 a
+  2,28 s e depois ha 2,16 s de nada mais um rabicho. Cortar em 2,00 s nao
+  perdeu palavra nenhuma - e o teto do codigo continua sendo 4 s.
+- O download do Bonner falhou na primeira vez com **HTTP 429** nas legendas;
+  refazer sem `--write-auto-subs` resolveu.
 
 **Os dois bordoes que faltavam (30/11, noite).** `vini` e `lactea` sairam de
 Shorts do YouTube escolhidos pela Igor, com `yt-dlp` e `ffmpeg` - ver a receita

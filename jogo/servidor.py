@@ -797,6 +797,22 @@ def criar_app(args):
         finally:
             fechar_registro(registrador)   # não perde o teste se a aba fechar
 
+    @app.get("/musicas")
+    def musicas():
+        """A lista da playlist, lida da PASTA a cada pedido.
+
+        É isto que faz uma música nova entrar no jogo só copiando o arquivo
+        para `web/musica/` — sem tocar em código. A ORDEM é a do nome do
+        arquivo, então quem quiser mandar na ordem põe um número na frente.
+        """
+        pasta = WEB / "musica"
+        if not pasta.is_dir():
+            return []
+        exts = {".mp4", ".m4a", ".mp3", ".ogg", ".oga", ".webm", ".wav"}
+        achadas = [a.name for a in pasta.iterdir()
+                   if a.is_file() and a.suffix.lower() in exts]
+        return sorted(achadas, key=lambda n: n.lower())
+
     app.mount("/", StaticFiles(directory=str(WEB), html=True), name="web")
     return app
 

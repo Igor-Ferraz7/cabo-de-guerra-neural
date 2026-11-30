@@ -280,13 +280,21 @@ muda é a distância de quem lê — isso nenhuma media query mede.
 
 ## A música
 
-Três faixas, em sequência, em laço:
+**A playlist é a pasta `web/musica/`.** O que estiver lá dentro toca, em
+sequência e em laço, **na ordem do nome do arquivo**. Hoje:
 
-1. `web/musica/tema.mp4` — Cool Jam
-2. `web/musica/cool_jam_2.mp4` — Cool Jam 2 (Iori)
-3. `web/musica/street_fighter.mp4` — Guile Theme
+1. `01-cool-jam.mp4`
+2. `02-cool-jam-2-iori.mp4`
+3. `03-guile-theme.mp4`
 
-Quando a terceira acaba, volta para a primeira. **Nenhuma vai no repositório**
+**Para pôr uma música nova: copie o arquivo para a pasta e aperte RELER PASTA**
+na aba ÁUDIO. Não precisa mexer em código nem reiniciar o servidor. O número na
+frente do nome é o que manda na ordem; o nome que aparece no painel sai do
+arquivo, sem o número.
+
+Cada partida que começa **pula para a faixa seguinte** — num estande que roda a
+manhã inteira, a mesma música abrindo todas as partidas cansa quem fica por
+perto. Quando a última acaba, volta para a primeira. **Nenhuma vai no repositório**
 (são faixas comerciais e o repositório é público — ver `LICENCAS.md`): quem
 monta o estande copia a pasta `web/musica/` à mão. **Faixa que faltar é
 saltada**; faltando todas, o jogo roda inteiro, só sem música.

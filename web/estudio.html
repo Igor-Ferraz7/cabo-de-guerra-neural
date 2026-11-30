@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estúdio de animação — Cabo de Guerra Neural</title>
-<link rel="stylesheet" href="estilo.css?v=3">
+<link rel="stylesheet" href="estilo.css?v=13">
 <style>
 /* O estúdio monta a seleção SEM câmera e SEM servidor, para que qualquer cena
    possa ser congelada num instante exato e fotografada. É o laço de
@@ -68,6 +68,8 @@ body.estudio #palco, body.estudio #modos { display: none; }
   <a href="?folha=trava">trava</a>
   <a href="?folha=destrava">destrava</a>
   <a href="?folha=vinheta">vinheta</a>
+  <a href="?folha=cartao">cart&atilde;o 1P</a>
+  <a href="?folha=cartao&amp;lado=1">cart&atilde;o 2P</a>
   <a href="?cena=revelacao&amp;t=0.3">uma só: revelação em 300 ms</a>
   <span id="est-ajuda"></span>
 </div>
@@ -121,6 +123,9 @@ function pintar(el, f) {
   fig.src = arte(f); fig.alt = f.nome;
   el.querySelector('.nome').textContent = f.nome;
   el.querySelector('.meta').textContent = `${f.ori} · ${f.estilo}`;
+  // mesma regra do app.js: 6 repetições, e o bloco duas vezes
+  const faixa = (f.nome.toUpperCase() + ' \u2022 ').repeat(6);
+  el.querySelectorAll('.fita span').forEach((sp) => { sp.textContent = faixa + faixa; });
   el.querySelector('.stats').innerHTML = f.stats.map((v, i) =>
     `<div class="linha"><span>${ROTULOS[i]}</span><span class="barra">${
       [0,1,2,3,4].map(k => `<i class="${k < v ? 'on' : ''}"></i>`).join('')}</span></div>`).join('');
@@ -204,6 +209,23 @@ function celulaVinheta(palcoPai, f, anterior, t) {
   return cel;
 }
 
+/* Uma célula da folha do CARTÃO: o painel de verdade, pintado, sem timeline
+   nenhuma. Serve para conferir o escurecimento do fundo, a fita atrás do
+   personagem e a ordem das camadas, nos dois lados e em cores diferentes. */
+function celulaCartao(palco, html, f, lado) {
+  const cel = document.createElement('div');
+  cel.className = 'cel';
+  palco.appendChild(cel);
+  cel.innerHTML = `<div class="rot">${f.id} · ${lado ? '2P (espelhado)' : '1P'}</div>` + html;
+  const el = cel.querySelector('.lutador');
+  el.removeAttribute('id');
+  el.classList.remove('l1', 'l2');
+  el.classList.add(lado ? 'l2' : 'l1');
+  el.querySelector('.tag').textContent = lado ? '2P' : '1P';
+  pintar(el, f);
+  return cel;
+}
+
 (async function () {
   const m = await molde();
   const palco = document.getElementById('palco-est');
@@ -211,6 +233,19 @@ function celulaVinheta(palcoPai, f, anterior, t) {
   const dir = Number(q.get('dir') || 1);
   const f = ELENCO[Number(q.get('i') || 0) % ELENCO.length];
   const ant = ELENCO[(Number(q.get('i') || 0) + 1) % ELENCO.length];
+
+  if (cena === 'cartao') {
+    palco.className = 'folha';
+    palco.style.gridTemplateColumns = 'repeat(4, 1fr)';
+    const lado = Number(q.get('lado') || 0);
+    ELENCO.forEach((f) => celulaCartao(palco, m.lado, f, lado));
+    document.getElementById('est-sub').textContent =
+      `folha de contato · cartão · ${ELENCO.length} lutadores · ${lado ? '2P (espelhado)' : '1P'}`;
+    document.getElementById('est-ajuda').textContent =
+      'confira: fundo escurecido, fita ATRÁS do personagem, placa e etiqueta por cima';
+    document.body.dataset.pronto = '1';
+    return;
+  }
 
   if (!CENAS[cena]) { document.getElementById('est-sub').textContent = `cena '${cena}' não existe`; return; }
 

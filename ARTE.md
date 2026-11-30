@@ -87,6 +87,23 @@ originais do protótipo "Punho de Nanquim".
 | virginia | Virgínia | Live das 20h | Dancinha de corte | `#ff2d8a` |
 | elon | Elon Musk | Rumo a Marte | Foguete reutilizável | `#a3542a` |
 | jacare | Rela no Jacaré | Beira da lagoa | Passinho de rabo | `#556b2f` |
+| padrekelmom | Padre Kelmom | Sermão sem corte | Bênção de cotovelo | `#6b08b2` |
+| williambonner | William Bonner | Bancada das 20h30 | Boa noite de pé | `#0808b2` |
+| jojotodynho | Jojo Todynho | Cozinha do baile | Grito de guerra | `#f248f2` |
+| dileira | Dileira | Mesa de bar | Beija, mata ou casa | `#b2086b` |
+| neto | Craque Neto | Mesa redonda | Berro de arquibancada | `#d5f248` |
+| gustavolima | Gusttavo Lima | Palco do sertanejo | Embalo de embaixador | `#48f281` |
+
+**Os seis últimos entraram em 30/11** e as cores deles foram **calculadas, não
+escolhidas a olho**: um script pegou as 16 que já existiam e, de um leque de
+matizes, separou as 6 mais distantes de todas elas e umas das outras — a menor
+distância ficou em 83 (RGB), contra 122 da melhor. A tabela acima é a razão de
+isso importar: a cor pinta o painel inteiro.
+
+**A galeria passou a ter 2 fileiras de 11**, e não uma terceira fileira. O que
+sobrava na tela era *largura*: a grade estava limitada a `98vmin`, que numa
+tela 16:9 é a altura, e usava 55% da largura. Com o teto em `132vmin` cabem 22
+com o ícone do mesmo tamanho que tinha com 16.
 
 **Elon e Rela no Jacaré entraram em 29/11** (Gabriel), gerados no Gemini com os
 retratos acima como referência de estilo. Vieram em fundo branco; o recorte foi
@@ -178,6 +195,30 @@ tela**. O código saiu inteiro; fica o registro para não voltarem iguais.
 arte nova nos retratos cujo corte fica longe da borda da imagem — medidos:
 `neymar` (0,229 e 0,646 da largura), `jacaré` (0,071 e 0,654) e `elon` (0,037
 e 0,875). Nos outros treze o corte está na borda ou perto dela.
+
+## 2.3.3 O cartão da seleção (30/11)
+
+Dentro do cartão (`.quadro`), de baixo para cima:
+
+| camada | o que é |
+|---|---|
+| `.raios` + `.retic` | o fundo: raios girando e retícula de meio-tom |
+| `.escuro` | **35% de preto** chapado — escurece o fundo e **só o fundo** |
+| `.fita` | o nome do lutador correndo em letras vazadas |
+| `.fig` | o personagem |
+| `.tag` + `.placa` | a etiqueta 1P/2P e a placa do nome |
+
+> **O escurecimento é uma camada por baixo do personagem, não um filtro no
+> cartão.** Um filtro apagaria os dois juntos; a camada deixa o personagem no
+> brilho original e só derruba o fundo. Se 35% ficar claro ou escuro demais, o
+> valor é `#00000059` em `.quadro .escuro`.
+
+> **A fita mora fora da `.fig`.** A `.fig` do 2P leva `scale: -1 1`; o texto
+> sairia espelhado se estivesse dentro dela. É textura, não informação — o
+> nome já está na placa —, então o traço é fino e quase transparente
+> (`#ffffff38`). Se competir com o rosto, baixe esse alfa.
+
+Para conferir: `estudio.html?folha=cartao` e `?folha=cartao&lado=1`.
 
 ## 2.4 Cursores
 

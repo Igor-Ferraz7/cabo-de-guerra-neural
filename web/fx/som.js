@@ -10,9 +10,15 @@
  *
  * --------------------------------------------------------------- a playlist
  *
- * TRES faixas em sequencia, em laco: Cool Jam -> Cool Jam 2 -> Guile Theme ->
- * Cool Jam -> ... Tocam na selecao E na partida, sem cortar na troca de tela
- * (sao a mesma pagina) e sem reiniciar a cada visitante.
+ * As faixas sao lidas da PASTA `web/musica/`, pelo `/musicas` do servidor, em
+ * ordem de nome. Nao ha lista nenhuma neste arquivo: copiar um arquivo novo
+ * para a pasta ja o poe no rodizio, e so isso. Para mandar na ordem, ponha um
+ * numero na frente do nome.
+ *
+ * Tocam em sequencia e em laco, na selecao E na partida, sem cortar na troca
+ * de tela (sao a mesma pagina) e sem reiniciar a cada visitante. Ao COMECAR
+ * uma partida a faixa da vez para e entra a seguinte - cada visitante pega o
+ * jogo com outra musica.
  *
  * O laco e da PLAYLIST, nao da faixa: `loop` fica FALSE em todas, e quem
  * encadeia e o evento `ended` do proprio elemento <audio>.
@@ -45,14 +51,8 @@
  */
 
 const ARQUIVOS = ['tic', 'whoosh', 'impacto', 'carga', 'trava', 'cartaz', 'ponto', 'ko'];
-/* A ordem e a da playlist. `tema.mp4` continua com o nome antigo de proposito:
-   ele ja esta na maquina de quem montou o estande, e renomear obrigaria a
-   copiar a pasta inteira de novo. */
-const FAIXAS = [
-  { src: 'musica/tema.mp4',           nome: 'Cool Jam' },
-  { src: 'musica/cool_jam_2.mp4',     nome: 'Cool Jam 2 (Iori)' },
-  { src: 'musica/street_fighter.mp4', nome: 'Guile Theme' },
-];
+const PASTA_MUSICA = 'musica/';
+const LISTA_MUSICA = 'musicas';     // o servidor le a pasta e devolve os nomes
 const CHAVE = 'cgn_som';
 
 const bancos = {};
@@ -99,6 +99,30 @@ function calar(fala, fadeMs) {
 }
 
 function faixa() { return lista[atual] || null; }
+
+/* Nome legivel a partir do arquivo: tira a extensao, o numero da frente que
+   so serve para ordenar, e troca _ e - por espaco. */
+function nomeDe(src) {
+  return src.split('/').pop().replace(/\.[^.]+$/, '')
+    .replace(/^\d+\s*[-_.]\s*/, '')
+    .replace(/[_-]+/g, ' ').trim();
+}
+
+function criarFaixa(src, som) {
+  const f = { src, nome: nomeDe(src), ok: true, h: null };
+  f.h = new Howl({
+    src: [src], html5: true, loop: false, preload: true,
+    volume: som.mudo ? 0 : som.volMusica,
+    onloaderror: () => {
+      f.ok = false;
+      if (!tocaveis().length) temMusica = false;
+      else if (faixa() === f) SOM.proximaFaixa();   // era a da vez: salta
+    },
+    onplayerror: () => { /* bloqueio de autoplay: o desbloqueio tenta de novo */ },
+    onplay: () => ligarFim(f),
+  });
+  return f;
+}
 
 /* ------------------------------------------- a fila travada do Howler
    MEDIDO (30/11, no navegador): mudar de faixa e mexer no volume no MESMO
@@ -159,23 +183,12 @@ export const SOM = {
       bancos[id] = new Howl({ src: [`sons/${id}.wav`], preload: true, html5: false });
     });
 
-    lista = FAIXAS.map((d) => {
-      const f = { src: d.src, nome: d.nome, ok: true, h: null };
-      f.h = new Howl({
-        src: [d.src], format: ['mp4'], html5: true, loop: false, preload: true,
-        volume: this.mudo ? 0 : this.volMusica,
-        onloaderror: () => {
-          f.ok = false;
-          if (!tocaveis().length) temMusica = false;
-          else if (faixa() === f) SOM.proximaFaixa();   // era a da vez: salta
-        },
-        onplayerror: () => { /* bloqueio de autoplay: o desbloqueio tenta de novo */ },
-        onplay: () => ligarFim(f),
-      });
-      return f;
-    });
-    atual = 0;
+    /* A lista chega do servidor, entao a montagem e assincrona. Enquanto ela
+       nao chega, `temMusica` ja e true para o painel nao dizer "nao achei
+       musica" antes de ter procurado. */
     temMusica = true;
+    /* a lista vem do servidor; so depois dela da para tentar tocar */
+    this.montarPlaylist().then(() => this.musicaLigar());
 
     Howler.volume(1);            // ver o comentario do cabecalho: fica fixo
     this.carregado = true;
@@ -208,6 +221,36 @@ export const SOM = {
   },
 
   /* ------------------------------------------------------------- musica */
+
+  /* Monta a playlist a partir do que existe na pasta. Chamada no inicio e
+     pelo botao RELER PASTA do painel - ninguem precisa reiniciar o jogo para
+     uma musica nova entrar. */
+  async montarPlaylist() {
+    let nomes = [];
+    try {
+      const resp = await fetch(LISTA_MUSICA, { cache: 'no-store' });
+      if (resp.ok) nomes = await resp.json();
+    } catch (e) { /* servidor fora: segue sem musica */ }
+    if (!Array.isArray(nomes) || !nomes.length) {
+      lista.forEach((f) => { if (f.h) f.h.unload(); });
+      lista = []; atual = 0; temMusica = false;
+      return 0;
+    }
+    /* o que ja estava tocando continua: remontar do zero cortaria a musica a
+       cada releitura da pasta */
+    const antes = new Map(lista.map((f) => [f.src, f]));
+    lista = nomes.map((n) => {
+      const src = PASTA_MUSICA + n;
+      const ja = antes.get(src);
+      if (ja) { antes.delete(src); return ja; }
+      return criarFaixa(src, this);
+    });
+    antes.forEach((f) => { if (f.h) f.h.unload(); });   // sumiu da pasta
+    const tocando = lista.findIndex((f) => f.h && f.h.playing());
+    atual = tocando >= 0 ? tocando : Math.min(atual, lista.length - 1);
+    temMusica = true;
+    return lista.length;
+  },
 
   musicaExiste() { return temMusica; },
 

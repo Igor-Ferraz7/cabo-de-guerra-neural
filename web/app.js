@@ -32,6 +32,15 @@ const LUTADORES = [
   {id:'virginia',  nome:'Virgínia',        curto:'Virgínia',  ori:'Live das 20h',       estilo:'Dancinha de corte',  cor:'#ff2d8a', fx:50, fy:33, stats:[3,4,3,4]},
   {id:'elon',      nome:'Elon Musk',       curto:'Elon',      ori:'Rumo a Marte',       estilo:'Foguete reutilizável', cor:'#a3542a', fx:50, fy:33, stats:[3,3,5,4]},
   {id:'jacare',    nome:'Rela no Jacaré',  curto:'Jacaré',    ori:'Beira da lagoa',     estilo:'Passinho de rabo',   cor:'#556b2f', fx:58, fy:22, stats:[5,2,4,3]},
+  // ---- entraram em 30/11, com as cores escolhidas por DISTANCIA das 16 que
+  // ja existiam (ver ARTE.md 2.3): duas cores parecidas fariam dois lutadores
+  // diferentes parecerem o mesmo de longe, e o painel inteiro se pinta com ela.
+  {id:'padrekelmom',  nome:'Padre Kelmom',   curto:'Kelmom',    ori:'Sermão sem corte',   estilo:'Bênção de cotovelo', cor:'#6b08b2', fx:50, fy:33, stats:[3,2,4,5]},
+  {id:'williambonner',nome:'William Bonner', curto:'Bonner',    ori:'Bancada das 20h30',  estilo:'Boa noite de pé',    cor:'#0808b2', fx:50, fy:33, stats:[2,3,5,5]},
+  {id:'jojotodynho',  nome:'Jojo Todynho',   curto:'Jojo',      ori:'Cozinha do baile',   estilo:'Grito de guerra',    cor:'#f248f2', fx:50, fy:33, stats:[5,3,3,4]},
+  {id:'dileira',      nome:'Dileira',        curto:'Dileira',   ori:'Mesa de bar',        estilo:'Beija, mata ou casa',cor:'#b2086b', fx:50, fy:33, stats:[3,4,3,3]},
+  {id:'neto',         nome:'Craque Neto',    curto:'Neto',      ori:'Mesa redonda',       estilo:'Berro de arquibancada', cor:'#d5f248', fx:50, fy:33, stats:[4,3,4,2]},
+  {id:'gustavolima',  nome:'Gusttavo Lima',  curto:'Gusttavo',  ori:'Palco do sertanejo', estilo:'Embalo de embaixador',  cor:'#48f281', fx:50, fy:33, stats:[3,4,4,4]},
 ];
 const ROTULOS = ['Força', 'Velocidade', 'Alcance', 'Técnica'];
 const arte = (f) => `img/${f.id}.webp`;            // 1000px, so o painel grande
@@ -314,8 +323,8 @@ function pintarSom() {
   } else if (s.musicaTocando()) {
     const n = s.faixasQuantas ? s.faixasQuantas() : 0;
     const tot = s.faixasTotal ? s.faixasTotal() : 0;
-    t = `Tocando "${s.faixaNome()}" - playlist de ${n} faixa${n === 1 ? '' : 's'}`
-      + (n < tot ? ` (${tot - n} nao esta no disco)` : ' em laco') + '.';
+    t = `Tocando "${s.faixaNome()}" - ${n} faixa${n === 1 ? '' : 's'} na pasta`
+      + (n < tot ? `, ${tot - n} sem tocar` : ', em laco') + '.';
   } else {
     t = 'Esperando uma tecla ou um clique: o navegador nao libera som antes disso.';
     falta = true;
@@ -332,6 +341,16 @@ $('#cfg-mudo').addEventListener('click', () => {
 $('#cfg-proxima').addEventListener('click', () => {
   const s = som();
   if (s) { s.proximaFaixa(); s.musicaLigar(); }
+  pintarSom();
+});
+/* Reler a pasta sem reiniciar o jogo: copiou um arquivo novo para
+   web/musica/, aperta aqui e ele ja entra no rodizio. */
+$('#cfg-reler').addEventListener('click', async () => {
+  const s = som();
+  const b = $('#cfg-reler');
+  b.disabled = true; b.textContent = 'LENDO…';
+  if (s) { await s.montarPlaylist(); s.musicaLigar(); }
+  b.disabled = false; b.textContent = 'RELER PASTA';
   pintarSom();
 });
 $('#cfg-vol-musica').addEventListener('input', (e) => {
@@ -733,6 +752,12 @@ function pintarLado(p, animar) {
   if (fig.getAttribute('src') !== arte(f)) { fig.src = arte(f); fig.alt = f.nome; }
   el.querySelector('.nome').textContent = f.nome;
   el.querySelector('.meta').textContent = `${f.ori} · ${f.estilo}`;
+  /* Fita: o nome repetido 6 vezes, e o bloco todo DUAS vezes seguidas - a
+     animacao anda -50%, entao o laco nao tem emenda, qualquer que seja o
+     tamanho do nome. textContent, nao innerHTML: nome de lutador e dado, e
+     um dia pode ter um `&` dentro. */
+  const faixa = (f.nome.toUpperCase() + ' \u2022 ').repeat(6);
+  el.querySelectorAll('.fita span').forEach((sp) => { sp.textContent = faixa + faixa; });
   el.querySelector('.stats').innerHTML = f.stats.map((v, i) =>
     `<div class="linha"><span>${ROTULOS[i]}</span><span class="barra">${
       [0,1,2,3,4].map(k => `<i class="${k < v ? 'on' : ''}"></i>`).join('')}</span></div>`).join('');
@@ -1048,7 +1073,17 @@ function pintarAvatar(p) {
   img.style.objectPosition = `${f.fx}% ${f.fy}%`;
   el.querySelector('.nome').textContent = f.curto;
 }
+/* Cada partida comeca com uma musica diferente: a da vez para e entra a
+   seguinte da pasta. Num estande que roda a manha inteira, a mesma faixa
+   abrindo todas as partidas cansa quem fica por perto - e os visitantes
+   trocam, mas a dupla do estande nao. */
+function trocarMusicaDaPartida() {
+  const s = som();
+  if (s && s.musicaExiste && s.musicaExiste()) { s.proximaFaixa(); s.musicaLigar(); }
+}
+
 function irParaPartida() {
+  trocarMusicaDaPartida();
   tela = 'partida';
   pintarAvatar(0); pintarAvatar(1);
   elSelecao.classList.add('escondido');

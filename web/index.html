@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cabo de Guerra Neural</title>
-<link rel="stylesheet" href="estilo.css?v=11">
+<link rel="stylesheet" href="estilo.css?v=13">
 </head>
 <body class="selecionando">
 
@@ -75,8 +75,15 @@
     <section class="lutador l1" id="sel1">
       <div class="quadro">
         <div class="raios"></div>
-        <img class="fig" alt="">
         <div class="retic"></div>
+        <!-- escurece SO o fundo: fica acima dos raios e da reticula e abaixo
+             da fita e do personagem -->
+        <div class="escuro"></div>
+        <!-- nome correndo em letras vazadas, atras do personagem. Fica fora
+             da .fig de proposito: a .fig do 2P leva `scale: -1 1`, e o texto
+             sairia espelhado se morasse dentro dela. -->
+        <div class="fita"><span></span><span></span></div>
+        <img class="fig" alt="">
         <span class="tag bangers">1P</span>
         <div class="placa"><h2 class="nome"></h2><div class="meta"></div></div>
         <div class="trava">PRONTO!</div>
@@ -95,8 +102,10 @@
     <section class="lutador l2" id="sel2">
       <div class="quadro">
         <div class="raios"></div>
-        <img class="fig" alt="">
         <div class="retic"></div>
+        <div class="escuro"></div>
+        <div class="fita"><span></span><span></span></div>
+        <img class="fig" alt="">
         <span class="tag bangers">2P</span>
         <div class="placa"><h2 class="nome"></h2><div class="meta"></div></div>
         <div class="trava">PRONTO!</div>
@@ -278,15 +287,19 @@
 
         <div id="cfg-faixa">
           <button id="cfg-proxima" class="aj-b">PR&Oacute;XIMA FAIXA</button>
+          <button id="cfg-reler" class="aj-b">RELER PASTA</button>
           <span id="cfg-faixa-nome"></span>
         </div>
 
         <p id="cfg-som-info"></p>
 
         <p class="cfg-pe">
-          S&atilde;o <b>tr&ecirc;s faixas em sequ&ecirc;ncia, em la&ccedil;o</b> &mdash; Cool Jam, Cool Jam 2
-          e Guile Theme &mdash; e quando a terceira acaba volta para a primeira.
-          Tocam na sele&ccedil;&atilde;o e na partida sem reiniciar na troca de tela. O
+          A playlist &eacute; <b>a pasta <code>web/musica/</code></b>: o que estiver l&aacute;
+          toca, em sequ&ecirc;ncia e em la&ccedil;o, <b>na ordem do nome do arquivo</b>. Para
+          p&ocirc;r uma m&uacute;sica nova, copie o arquivo para a pasta e aperte
+          <b>RELER PASTA</b> &mdash; n&atilde;o precisa mexer em c&oacute;digo nem reiniciar.
+          Para mandar na ordem, ponha um n&uacute;mero na frente do nome.
+          <br>Cada partida que come&ccedil;a <b>pula para a faixa seguinte</b>. O
           navegador s&oacute; libera som depois da primeira tecla ou clique: se nada
           sair, aperte uma tecla.
         </p>
@@ -297,10 +310,9 @@
           e o barulho do sal&atilde;o deixaria a disputa injusta.
         </p>
         <p class="cfg-pe">
-          Os arquivos (<code>web/musica/tema.mp4</code>,
-          <code>cool_jam_2.mp4</code> e <code>street_fighter.mp4</code>) s&atilde;o faixas
-          comerciais e <b>n&atilde;o v&atilde;o no reposit&oacute;rio</b>, que &eacute; p&uacute;blico. Faixa que
-          faltar &eacute; <b>saltada</b>; faltando todas, o jogo roda inteiro, s&oacute; sem
+          Os arquivos de <code>web/musica/</code> s&atilde;o faixas comerciais e
+          <b>n&atilde;o v&atilde;o no reposit&oacute;rio</b>, que &eacute; p&uacute;blico. Faixa que n&atilde;o carregar
+          &eacute; <b>saltada</b>; com a pasta vazia, o jogo roda inteiro, s&oacute; sem
           m&uacute;sica.
         </p>
       </div>
@@ -409,7 +421,7 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/CustomEase.min.js"></script>
 <script src="vendor/howler.min.js"></script>
-<script src="app.js?v=13"></script>
-<script type="module" src="fx/index.js?v=4"></script>
+<script src="app.js?v=14"></script>
+<script type="module" src="fx/index.js?v=5"></script>
 </body>
 </html>

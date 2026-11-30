@@ -142,6 +142,10 @@ body.selecionando #video { filter: saturate(0.5) brightness(0.42) contrast(1.1);
   border: 5px solid #000; background: var(--fc, #444);
   box-shadow: 8px 8px 0 #000;
   transition: background 0.2s steps(2);
+  /* container para as unidades `cqh` da fita. Pode: a altura e fixa (36vh,
+     30vh no modo TV) e a largura vem da grade da arena, nenhuma das duas
+     depende do conteudo. */
+  container-type: size;
 }
 .l2 .quadro { box-shadow: -8px 8px 0 #000; }
 
@@ -657,15 +661,29 @@ body.configurando #video { filter: saturate(0.9) contrast(1.05) !important; }
 }
 .tut-pe b { color: var(--papel); }
 
-/* ====================================================== galeria de 14 */
+/* ====================================================== galeria de 22 */
 /* Com 8 cabia uma fileira só. Com 14, em fileira única cada retrato ficaria
    com ~6,5vmin de largura — ninguém reconheceria o personagem de 2,5 m de
-   distância, que é onde os jogadores ficam. */
+   distância, que é onde os jogadores ficam.
+
+   Com 22 (30/11) a saída NAO foi uma terceira fileira: medido a 1920x1080, a
+   arena da seleção tinha ~32 px de folga, e uma fileira a mais custa ~120 px.
+   O que havia de sobra era LARGURA. A grade estava limitada a `98vmin`, que
+   numa tela 16:9 é a ALTURA — ou seja ela usava 55% da largura e deixava o
+   resto preto. Soltando esse teto, cabem 11 por fileira com o icone do MESMO
+   tamanho que tinha com 16, e a altura total fica igual.
+
+   MEDIDO a 1920x1080: com `150vmin` a grade subiu para 366 px e a folga da
+   arena caiu de +32 px para -1 px, com o painel do lutador saindo da area
+   dele. Com `132vmin` a grade volta a ~336 px, a folga fica em ~+29 px e o
+   icone sai com 149 px de largura, contra os 151 px que tinha com 16. A
+   margem negativa do `.tile` entra nessa conta: ela estica cada icone uns
+   19 px alem da coluna. */
 .roster {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);     /* 16 lutadores: 2 fileiras de 8 */
+  grid-template-columns: repeat(11, 1fr);    /* 22 lutadores: 2 fileiras de 11 */
   gap: 0.5vmin 0;
-  width: min(96vw, 98vmin);
+  width: min(96vw, 132vmin);
   margin: 0 auto;
   padding: 0;
 }
@@ -1227,3 +1245,59 @@ html.tv .rel-v         { font-size: calc(1.7vmin * var(--tve)); }
 html.tv .rel-premio    { font-size: calc(1.8vmin * var(--tve)); }
 html.tv .rel-vazio     { font-size: calc(1.7vmin * var(--tve)); }
 html.tv .rel-pe        { font-size: calc(1.6vmin * var(--tve)); }
+
+/* ============================== cartao da selecao: fundo escuro e fita (30/11)
+   ORDEM DE EMPILHAMENTO, de baixo para cima, dentro do cartao:
+     raios + reticula  ->  camada escura  ->  fita  ->  personagem  ->
+     etiqueta 1P/2P e placa do nome.
+
+   Por que `z-index` explicito em tudo, inclusive onde o valor e 0: a `.retic`
+   vem DEPOIS da `.fig` na marcacao, entao sem numero ela pintava por cima do
+   personagem. E a `.fx-camada` (as nove camadas da animacao de troca) precisa
+   de um numero proprio para as camadas internas dela nao competirem uma a uma
+   com estas - com z-index ela vira contexto de empilhamento e leva as nove
+   juntas, na posicao do personagem.
+
+   A moldura clara do cartao e `outline` do proprio `.quadro`, e outline pinta
+   DEPOIS de todos os descendentes: nenhuma destas camadas a cobre, sem
+   precisar de recuo nenhum. */
+.quadro .raios  { z-index: 0; }
+.quadro .retic  { z-index: 0; }
+.quadro .escuro { z-index: 1; }
+.quadro .fita   { z-index: 2; }
+.quadro .fig,
+.quadro .fx-camada { z-index: 3; }
+.quadro .tag    { z-index: 5; }
+.quadro .placa  { z-index: 5; }
+.quadro .trava  { z-index: 6; }
+
+/* 35% de preto. Escurece o FUNDO sem tocar no personagem, porque esta por
+   baixo dele - e nao um filtro no cartao inteiro, que apagaria os dois. */
+.quadro .escuro {
+  position: absolute; inset: 0; pointer-events: none;
+  background: #00000059;
+}
+
+/* Fita com o nome correndo, atras do personagem. E TEXTURA, nao informacao: o
+   nome ja esta na placa, aqui ele so preenche o fundo. Por isso traco fino e
+   quase transparente - se as duas linhas competirem com o rosto, baixar o
+   alfa de `#ffffff38` resolve.
+
+   O texto vai duas vezes seguidas e a animacao anda -50%: o laco nao tem
+   emenda, qualquer que seja o tamanho do nome. */
+.quadro .fita {
+  position: absolute; inset: 0; pointer-events: none;
+  overflow: hidden; display: flex; flex-direction: column;
+  justify-content: center; gap: 2cqh;
+}
+.quadro .fita span {
+  display: block; white-space: nowrap;
+  font: 400 30cqh/1 Bangers, Impact, sans-serif; letter-spacing: 1cqh;
+  color: transparent; -webkit-text-stroke: 0.5cqh #ffffff38;
+  animation: fita-corre 9s linear infinite; transform: rotate(-8deg);
+}
+.quadro .fita span:nth-child(2) {
+  animation-direction: reverse; -webkit-text-stroke-color: #00000059;
+}
+@keyframes fita-corre { to { translate: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .quadro .fita span { animation: none; } }
